@@ -8,8 +8,8 @@ const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const script = html.match(/<script>([\s\S]+?)<\/script>/)[1];
 new vm.Script(script); // Also catch syntax errors in the browser UI before publication.
-const { readSpecification: read, omitRows } = vm.runInNewContext(
-  script.slice(0, script.indexOf("const { openWorkbook }")) + "\n({ readSpecification, omitRows })");
+const { readSpecification: read, omitRows, keepParts } = vm.runInNewContext(
+  script.slice(0, script.indexOf("const { openWorkbook }")) + "\n({ readSpecification, omitRows, keepParts })");
 const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-9, x + " != " + y);
 
 test("Заявка целиком, привязка фрагментов и сводка", () => {
@@ -125,4 +125,62 @@ test("Удаление строк сохраняет заголовки Excel, �
   assert.equal(result, "\nØ250 3 м\n\nНаименование\tСечение\tДлина\n\nИтого");
   close(read(result).sum, 0.75 * Math.PI);
   assert.equal(omitRows(text, rows, new Set()), text);
+});
+
+test("Варианты текста, единицы и опечатки", () => {
+  for (const [source, canonical] of [
+    ["преход 200 на 300 длиной 400 мм", "Переход Ø200 → Ø300 L400"],
+    ["перех. с 200 на 300 L=400 2 шт", "Переход Ø200 → Ø300 L400 2 шт"],
+    ["Переход 500 на 300 на 400 на 200 L350", "Переход 500×300 → 400×200 L350"],
+    ["Переход 500 на 300 на Ø250 длина 300 мм", "Переход 500×300 → Ø250 L300"],
+    ["В/в 500 на 300 4 м.п.", "500×300 4 м"],
+    ["3 шт х 2 м воздуховода 500 на 300", "500×300 6 м"],
+    ["Возд. 600х300 4 м × 2 шт", "600×300 8 м"],
+    ["Мне надо 8 погонных метров воздуховода 500 на 250", "500×250 8 м"],
+    ["Прошу посчитать 5 м Ø250", "Ø250 5 м"],
+    ["д. 160 4,5 пог.м.", "Ø160 4.5 м"],
+    ["Отв. Ø250 90° R375", "Отвод Ø250 90° R375"]
+  ]) {
+    const r = read(source);
+    assert.equal(r.valid, 1, source);
+    close(r.sum, read(canonical).sum);
+  }
+  const short = read("преход 200 на 300");
+  assert.match(short.rows[0].error, /длину перехода/);
+  assert.equal(short.sum, 0);
+});
+
+test("Полные заголовки ВОР, коды и встроенный фильтр", () => {
+  const names = [
+    "Система противодымной вентиляции ДП7.3б (Подпор в шахту (верхняя зона))",
+    "Вытяжная вентиляция В10 (Склад)",
+    "Система приточной вентиляции П6.2",
+    "Дымоудаление ДУ-12",
+    "ДП5.1.7а", "В2", "ДВ3"
+  ];
+  const source = names.map(title => "| " + title + " |\n| --- |\nВентилятор осевой\n500×300 2 м\nЗаглушка 500×300 2 шт").join("\n");
+  const original = read(source);
+  const filtered = keepParts(source, original);
+  assert.equal(filtered.removed, names.length);
+  assert.ok(!filtered.text.includes("Вентилятор"));
+  const r = read(filtered.text);
+  assert.equal(r.rows.length, names.length * 2);
+  assert.equal(r.groups.length, names.length);
+  names.forEach((system, i) => {
+    assert.equal(r.groups[i].system, system);
+    assert.equal(r.rows[i * 2 + 1].item.system, system);
+  });
+  close(r.sum, original.sum);
+});
+
+test("Система из объединённой колонки не исчезает при удалении первой строки", () => {
+  const text = "Наименование системы\tНаименование\tСечение\tЕд. изм.\tКол-во\nВ2\tВентилятор\t-\tшт\t1\n\tВоздуховод\t500×300\tм\t12,5\n\tЗаглушка\t500×300\tшт\t2\nДВ3\tВоздуховод\t500×300\tм\t8\nпреход 200 на 300";
+  const result = read(keepParts(text, read(text)).text);
+  assert.equal(result.groups.length, 2);
+  assert.equal(result.groups[0].system, "В2");
+  assert.equal(result.groups[1].system, "ДВ3");
+  assert.equal(result.rows[1].item.system, "В2");
+  assert.equal(result.rows.at(-1).system, "ДВ3");
+  assert.match(result.rows.at(-1).error, /длину перехода/);
+  close(result.sum, 33.1);
 });

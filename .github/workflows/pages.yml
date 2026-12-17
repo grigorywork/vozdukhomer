@@ -30,6 +30,7 @@ jobs:
           test -s index.html
           mkdir _site
           cp index.html _site/
+          cp -R assets _site/
       - name: Set up Pages
         uses: actions/configure-pages@v5
         with:
