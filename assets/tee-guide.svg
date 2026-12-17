@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="204" viewBox="0 0 500 204" role="img" aria-labelledby="title description" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui, 'Segoe UI', sans-serif">
+  <title id="title">Тройник. Магистраль и ответвление</title>
+  <desc id="description">L1 — полная длина магистрали от торца до торца. L2 — длина ответвления от наружной стенки магистрали до торца ответвления.</desc>
+  <defs>
+    <linearGradient id="main" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#b5d4fb"/>
+      <stop offset=".18" stop-color="#f7fcff"/>
+      <stop offset=".46" stop-color="#d5e9ff"/>
+      <stop offset=".86" stop-color="#91b9ed"/>
+      <stop offset="1" stop-color="#c1dcfd"/>
+    </linearGradient>
+    <linearGradient id="branch">
+      <stop stop-color="#75cece"/>
+      <stop offset=".25" stop-color="#eafffb"/>
+      <stop offset=".55" stop-color="#b5f0e9"/>
+      <stop offset=".88" stop-color="#6ac7c7"/>
+      <stop offset="1" stop-color="#a1e2dd"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#7aa6de"/>
+      <stop offset=".45" stop-color="#f4faff"/>
+      <stop offset="1" stop-color="#8eb6e9"/>
+    </linearGradient>
+    <g id="rim" stroke="#4779ba" stroke-width="1.4">
+      <rect x="61" y="88" width="10" height="72" rx="2" fill="url(#edge)"/>
+      <path d="M75 94v60"/>
+      <path d="M77 96v56" stroke="white" opacity=".8"/>
+    </g>
+  </defs>
+  <g stroke-width="1.7">
+    <path d="M66 94h368v60H66z" fill="url(#main)" stroke="#4274b7"/>
+    <use href="#rim"/>
+    <use href="#rim" transform="translate(500 0) scale(-1 1)"/>
+    <path d="M217 22h66v72h-66z" fill="url(#branch)" stroke="#188a89"/>
+    <rect x="212" y="14" width="76" height="9" rx="2" fill="url(#branch)" stroke="#188a89"/>
+    <path d="M217 28h66" stroke="#188a89" stroke-width="1.3"/>
+    <path d="M218 30h64" stroke="white" opacity=".8"/>
+    <path d="M217 87h66l6 7h-78z" fill="url(#branch)" stroke="#188a89"/>
+  </g>
+  <g stroke-width="1.1" stroke-dasharray="14 5 2 5" opacity=".58">
+    <path d="M49 124h402" stroke="#3b73c4"/>
+    <path d="M250 6v118" stroke="#137d7b"/>
+  </g>
+  <g stroke="#3166c5" stroke-width="1.4">
+    <path d="M61 165v28m378-28v28" opacity=".7"/>
+    <path d="M62 184h166m44 0h166"/>
+    <path d="M62 184l10-3v6zM438 184l-10-3v6z" fill="#3166c5"/>
+    <path d="M187 14h18m-18 80h21" stroke="#128280" opacity=".78"/>
+    <path d="M194 15v78" stroke="#128280"/>
+    <path d="M194 15l-3 9h6zm0 78-3-9h6z" fill="#128280" stroke="#128280"/>
+  </g>
+  <g text-anchor="middle" font-size="21" font-weight="700">
+    <text x="250" y="191" fill="#174ca8">L1</text>
+    <text x="169" y="61" fill="#006e6d">L2</text>
+  </g>
+  <g stroke-width="1.7">
+    <path d="M23 63v41h79" stroke="#2862d1"/>
+    <circle cx="102" cy="104" r="4" fill="#2862d1" stroke="white"/>
+    <path d="M320 52h-52" stroke="#008482"/>
+    <circle cx="268" cy="52" r="4" fill="#008482" stroke="white"/>
+  </g>
+  <circle cx="23" cy="46" r="14" fill="#215dd1"/>
+  <circle cx="338" cy="52" r="14" fill="#007c7a"/>
+  <g font-size="17" font-weight="700" fill="white" text-anchor="middle">
+    <text x="23" y="52">1</text>
+    <text x="338" y="58">2</text>
+  </g>
+  <g font-size="17" font-weight="650">
+    <text x="44" y="52" fill="#174ca8">Магистраль</text>
+    <text x="360" y="58" fill="#006e6d">Ответвление</text>
+  </g>
+</svg>

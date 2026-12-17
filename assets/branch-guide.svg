@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="204" viewBox="0 0 500 204" role="img" aria-labelledby="title description" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui, 'Segoe UI', sans-serif">
+  <title id="title">Врезка в стенку магистрали</title>
+  <desc id="description">Магистраль 1 служит опорой. Длина L врезки 2 измеряется от наружной стенки магистрали до свободного торца.</desc>
+  <defs>
+    <linearGradient id="main" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#b5d4fb"/><stop offset=".18" stop-color="#f7fcff"/>
+      <stop offset=".46" stop-color="#d5e9ff"/><stop offset=".86" stop-color="#91b9ed"/>
+      <stop offset="1" stop-color="#c1dcfd"/>
+    </linearGradient>
+    <linearGradient id="branch">
+      <stop stop-color="#75cece"/><stop offset=".25" stop-color="#eafffb"/>
+      <stop offset=".55" stop-color="#b5f0e9"/><stop offset=".88" stop-color="#6ac7c7"/>
+      <stop offset="1" stop-color="#a1e2dd"/>
+    </linearGradient>
+  </defs>
+  <g stroke-width="1.7">
+    <path d="M66 111H434l-7 16 11 20-10 19 6 16H66l6-16-10-19 11-20Z" fill="url(#main)" stroke="#4274b7" opacity=".8"/>
+    <path d="M208 26h84v85h-84z" fill="url(#branch)" stroke="#188a89"/>
+    <path d="M208 35h84" stroke="#188a89" stroke-width="1.3"/>
+    <path d="M209 37h82" stroke="white" opacity=".85"/>
+    <rect x="203" y="16" width="94" height="10" rx="2" fill="url(#branch)" stroke="#188a89"/>
+    <path d="M208 103h84l9 8H199z" fill="url(#branch)" stroke="#188a89"/>
+    <path d="M193 111h114" stroke="#188a89" stroke-width="3.3"/>
+  </g>
+  <g stroke-width="1.1" stroke-dasharray="14 5 2 5" opacity=".58">
+    <path d="M45 147h410" stroke="#3b73c4"/>
+    <path d="M250 6v141" stroke="#137d7b"/>
+  </g>
+  <g stroke="#128280" stroke-width="1.4">
+    <path d="M165 16h31m-31 95h26" opacity=".78"/>
+    <path d="M174 17v93"/>
+    <path d="M174 17l-3 9h6zm0 93-3-9h6z" fill="#128280"/>
+  </g>
+  <text x="155" y="72" font-size="21" font-weight="700" fill="#006e6d">L</text>
+  <g stroke-width="1.7">
+    <path d="M25 59v71h78" stroke="#2862d1"/>
+    <circle cx="103" cy="130" r="4" fill="#2862d1" stroke="white"/>
+    <path d="M346 64h-73" stroke="#008482"/>
+    <circle cx="273" cy="64" r="4" fill="#008482" stroke="white"/>
+  </g>
+  <circle cx="25" cy="42" r="14" fill="#215dd1"/>
+  <circle cx="364" cy="64" r="14" fill="#007c7a"/>
+  <g font-size="17" font-weight="700" fill="white" text-anchor="middle">
+    <text x="25" y="48">1</text>
+    <text x="364" y="70">2</text>
+  </g>
+  <g font-size="17" font-weight="650">
+    <text x="46" y="48" fill="#174ca8">Магистраль</text>
+    <text x="386" y="70" fill="#006e6d">Врезка</text>
+  </g>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="204" viewBox="0 0 500 204" role="img" aria-labelledby="title description" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui, 'Segoe UI', sans-serif">
+  <title id="title">Круглый воздуховод</title>
+  <desc id="description">Ø — диаметр круглого сечения. L — длина участка вдоль оси от торца до торца.</desc>
+  <defs>
+    <linearGradient id="main" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#b5d4fb"/><stop offset=".18" stop-color="#f7fcff"/>
+      <stop offset=".46" stop-color="#d5e9ff"/><stop offset=".86" stop-color="#91b9ed"/><stop offset="1" stop-color="#c1dcfd"/>
+    </linearGradient>
+    <linearGradient id="inner" x2=".25" y2="1">
+      <stop stop-color="#28578e"/><stop offset=".55" stop-color="#739fce"/><stop offset="1" stop-color="#c1dcfd"/>
+    </linearGradient>
+    <g id="rib" stroke-width="2">
+      <path d="M0 28c45 0 45 128 0 128" stroke="#4779ba"/>
+      <path d="M-3 29c44 0 44 126 0 126" stroke="white" opacity=".82"/>
+    </g>
+  </defs>
+  <g stroke="#4274b7" stroke-width="1.7">
+    <path d="M177 28h233c45 0 45 128 0 128H177Z" fill="url(#main)"/>
+    <use href="#rib" x="188"/><use href="#rib" x="400"/>
+    <path d="M226 28c49 6 55 117 100 128M311 28c49 6 55 117 100 128" opacity=".6" stroke-width="1.2"/>
+    <ellipse cx="177" cy="92" rx="34" ry="64" fill="#d5e9ff"/>
+    <ellipse cx="177" cy="92" rx="29" ry="59" fill="url(#inner)"/>
+    <path d="M152 121c11 38 39 38 50 0" stroke="white" opacity=".75"/>
+  </g>
+  <path d="M132 92h333" stroke="#3b73c4" opacity=".65" stroke-width="1.2" stroke-dasharray="14 5 2 5"/>
+  <g stroke="#3166c5" stroke-width="1.4">
+    <path d="M171 28h-49m49 128h-49" opacity=".7"/>
+    <path d="M128 29v126"/>
+    <path d="M128 29l-3 9h6zM128 155l-3-9h6z" fill="#3166c5"/>
+  </g>
+  <g stroke="#128280" stroke-width="1.4">
+    <path d="M177 162v30m233-30v30" opacity=".75"/>
+    <path d="M178 183h72m87 0h72"/>
+    <path d="M178 183l10-3v6zM409 183l-10-3v6z" fill="#128280"/>
+  </g>
+  <g font-size="18" font-weight="650" text-anchor="middle">
+    <text x="65" y="98" fill="#174ca8">Диаметр Ø</text>
+    <text x="294" y="189" fill="#006e6d">Длина L</text>
+  </g>
+</svg>

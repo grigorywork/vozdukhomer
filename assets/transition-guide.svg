@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="204" viewBox="0 0 500 204" role="img" aria-labelledby="title description" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui, 'Segoe UI', sans-serif">
+  <title id="title">Переход между двумя сечениями</title>
+  <desc id="description">Первое сечение на входе, второе на выходе. Длина L измеряется вдоль оси от одного торца до другого.</desc>
+  <defs>
+    <linearGradient id="main" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#b5d4fb"/>
+      <stop offset=".18" stop-color="#f7fcff"/>
+      <stop offset=".46" stop-color="#d5e9ff"/>
+      <stop offset=".86" stop-color="#91b9ed"/>
+      <stop offset="1" stop-color="#c1dcfd"/>
+    </linearGradient>
+    <linearGradient id="branch" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#75cece"/>
+      <stop offset=".25" stop-color="#eafffb"/>
+      <stop offset=".55" stop-color="#b5f0e9"/>
+      <stop offset=".88" stop-color="#6ac7c7"/>
+      <stop offset="1" stop-color="#a1e2dd"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#7aa6de"/>
+      <stop offset=".45" stop-color="#f4faff"/>
+      <stop offset="1" stop-color="#8eb6e9"/>
+    </linearGradient>
+    <linearGradient id="taper">
+      <stop stop-color="#aacbff"/>
+      <stop offset=".46" stop-color="#e4f2ff"/>
+      <stop offset="1" stop-color="#b3ebeb"/>
+    </linearGradient>
+  </defs>
+  <g stroke-width="1.7" stroke="#4274b7">
+    <path d="M66 54h57v98H66z" fill="url(#main)"/>
+    <rect x="61" y="49" width="10" height="108" rx="2" fill="url(#edge)"/>
+    <path d="M75 54v98" stroke-width="1.3"/>
+    <path d="M77 56v94" stroke="white" opacity=".8"/>
+    <path d="M123 54 377 77v52l-254 23z" fill="url(#taper)"/>
+    <path d="M124 66 376 83v11l-252-7z" fill="#fff" opacity=".68" stroke="none"/>
+    <path d="M124 112 376 108v15l-252 18z" fill="#5b97d6" opacity=".25" stroke="none"/>
+    <path d="M119 54v98m8-97v96" stroke-width="1.2"/>
+    <path d="M125 55v96" stroke="white"/>
+  </g>
+  <g stroke="#188a89" stroke-width="1.7">
+    <path d="M377 77h57v52h-57z" fill="url(#branch)"/>
+    <rect x="429" y="72" width="10" height="62" rx="2" fill="url(#branch)"/>
+    <path d="M373 77v52m8-52v52m44-52v52" stroke-width="1.3"/>
+    <path d="M375 78v50m52-49v48" stroke="white"/>
+  </g>
+  <path d="M49 103h402" stroke="#3b73c4" stroke-width="1.1" stroke-dasharray="14 5 2 5" opacity=".58"/>
+  <g stroke="#3166c5" stroke-width="1.4">
+    <path d="M61 162v31m378-54v54" opacity=".7"/>
+    <path d="M62 184h171m34 0h171"/>
+    <path d="M62 184l10-3v6zM438 184l-10-3v6z" fill="#3166c5"/>
+  </g>
+  <text x="250" y="191" text-anchor="middle" font-size="21" font-weight="700" fill="#174ca8">L</text>
+  <g stroke-width="1.7">
+    <path d="M99 40v31" stroke="#2862d1"/>
+    <circle cx="99" cy="71" r="4" fill="#2862d1" stroke="white"/>
+    <path d="M402 40v50" stroke="#008482"/>
+    <circle cx="402" cy="90" r="4" fill="#008482" stroke="white"/>
+  </g>
+  <circle cx="60" cy="23" r="14" fill="#215dd1"/>
+  <circle cx="355" cy="23" r="14" fill="#007c7a"/>
+  <g font-size="17" font-weight="700" fill="white" text-anchor="middle">
+    <text x="60" y="29">1</text>
+    <text x="355" y="29">2</text>
+  </g>
+  <g font-size="17" font-weight="650">
+    <text x="81" y="29" fill="#174ca8">Вход</text>
+    <text x="376" y="29" fill="#006e6d">Выход</text>
+  </g>
+</svg>

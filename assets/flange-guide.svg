@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="204" viewBox="0 0 500 204" role="img" aria-labelledby="title description" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui, 'Segoe UI', sans-serif">
+  <title id="title">Прямоугольный и круглый фланцы</title>
+  <desc id="description">1 — наружное сечение рамки. 2 — внутреннее сечение отверстия. Для каждого фланца оба сечения должны иметь одну форму.</desc>
+  <defs>
+    <linearGradient id="metal" x1="0" x2=".95" y1=".1" y2=".84">
+      <stop stop-color="#b5d4fb"/><stop offset=".25" stop-color="#f7fcff"/>
+      <stop offset=".5" stop-color="#d5e9ff"/><stop offset=".88" stop-color="#91b9ed"/><stop offset="1" stop-color="#c1dcfd"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#3166c5" stroke-width="2" fill="url(#metal)" fill-rule="evenodd">
+    <path d="M44 47h156v110H44zM63 66h118v72H63z"/>
+    <path d="M378 43a59 59 0 1 1 0 118 59 59 0 1 1 0-118ZM378 62a40 40 0 1 0 0 80 40 40 0 1 0 0-80Z"/>
+  </g>
+  <g stroke="#008482" stroke-width="2.6">
+    <path d="M63 66h118v72H63z"/>
+    <circle cx="378" cy="102" r="40"/>
+  </g>
+  <g stroke="#3b73c4" opacity=".52" stroke-width="1.1" stroke-dasharray="14 5 2 5">
+    <path d="M31 102h182m-91-55v110M307 102h142m-71-59v118"/>
+  </g>
+  <g stroke-width="1.6">
+    <path d="M122 47V21h22m215 0h19v22" stroke="#2862d1"/>
+    <path d="M122 138v45h18m222 0h16v-41" stroke="#008482"/>
+    <g stroke="white" fill="#2862d1">
+      <circle cx="122" cy="47" r="4.3"/><circle cx="378" cy="43" r="4.3"/>
+    </g>
+    <g stroke="white" fill="#008482">
+      <circle cx="122" cy="138" r="4.3"/><circle cx="378" cy="142" r="4.3"/>
+    </g>
+  </g>
+  <circle cx="162" cy="21" r="14" fill="#215dd1"/>
+  <circle cx="158" cy="183" r="14" fill="#007c7a"/>
+  <g font-size="17" font-weight="700" fill="white" text-anchor="middle">
+    <text x="162" y="27">1</text>
+    <text x="158" y="189">2</text>
+  </g>
+  <g font-size="17" font-weight="650">
+    <text x="183" y="27" fill="#174ca8">Наружное сечение</text>
+    <text x="179" y="189" fill="#006e6d">Внутреннее сечение</text>
+  </g>
+</svg>

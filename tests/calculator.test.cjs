@@ -184,3 +184,63 @@ test("Система из объединённой колонки не исче�
   assert.match(result.rows.at(-1).error, /длину перехода/);
   close(result.sum, 33.1);
 });
+
+test("Автоматический разбор сокращений воздуховода", () => {
+  for (const prefix of ["воздуховод 400", "Возд. 400", "В/В 400", "ВВ 400", "Ø400", "Д400", "Воздуховод 400 мм", "Воздуховод ф400"]) {
+    const partial = read(prefix);
+    assert.equal(partial.recognized, 1, prefix);
+    assert.equal(partial.valid, 0, prefix);
+    close(partial.rows[0].draft.section.d, .4);
+    for (const length of ["6 м", "6м.п.", "6 пог.м.", "L6000 мм", "длиной 6 метров"]) {
+      const result = read(prefix + " " + length);
+      assert.equal(result.valid, 1, prefix + " " + length);
+      close(result.ductLength, 6);
+      close(result.sum, 2.4 * Math.PI);
+    }
+  }
+  close(read("3 воздуховода 400 по 1,25 м").ductLength, 3.75);
+  close(read("Воздуховод 400х300х1000 мм 2шт").sum, 2.8);
+});
+
+test("Среднее число тройника задаёт диаметр магистрали", () => {
+  const full = read("Тройник Ø500 L600 → Ø400 L250 2 шт").sum;
+  assert.ok(full > 0);
+  for (const token of ["-", "–", "—", " / ", "×", "х", "x", "*", " на ", " "]) {
+    const prefix = "тройник " + ["400", "500", "400"].join(token);
+    const partial = read(prefix + " 1шт\\");
+    assert.equal(partial.recognized, 1, prefix);
+    assert.equal(partial.valid, 0, prefix);
+    const draft = partial.rows[0].draft;
+    close(draft.section.d, .5);
+    close(draft.branches[0].section.d, .4);
+    assert.equal(draft.quantity, 1);
+    for (const suffix of [" L1=600 L2=250 2 шт", " 2шт L600 L250", ", длина магистрали 600 мм, длина ответвления 250 мм 2 шт"]) {
+      const r = read(prefix + suffix);
+      assert.equal(r.valid, 1, prefix + suffix);
+      close(r.sum, full);
+    }
+  }
+  assert.equal(read("Тройник 315-500-400 L600 L200").valid, 0);
+  assert.equal(read("воздуховод 400, тройник 400-500-400 1шт").recognized, 2);
+});
+
+test("Короткие размеры в колонках ВОР и в перечне фасонки", () => {
+  const sheet = read("Наименование\tСечение\tЕд. изм.\tКол-во\nДВ3\nТройник\t400-500-400\tшт\t2\nВоздуховод\t400\tм\t6");
+  assert.equal(sheet.recognized, 2);
+  assert.equal(sheet.valid, 1);
+  assert.equal(sheet.rows[0].system, "ДВ3");
+  close(sheet.rows[0].draft.section.d, .5);
+  close(sheet.rows[0].draft.branches[0].section.d, .4);
+  assert.equal(sheet.rows[0].draft.quantity, 2);
+  close(sheet.sum, 2.4 * Math.PI);
+  const full = read("Наименование\tСечение\tДлина, мм\tДлина ответвления, мм\tКол-во\nТройник\t400-500-400\t600\t250\t2");
+  close(full.sum, read("Тройник Ø500 L600 → Ø400 L250 2 шт").sum);
+  for (const bend of ["отвод 400-90", "отвод 90° ф400", "отвод 400/90", "отвод 90 400", "колено 400 90 градусов"]) {
+    const r = read(bend + " 2шт");
+    assert.equal(r.rows[0].draft.angle, 90, bend);
+    close(r.rows[0].draft.section.d, .4);
+    assert.equal(r.rows[0].draft.quantity, 2);
+    close(read(bend + " R600 2шт").sum, read("Отвод Ø400 90° R600 2 шт").sum);
+  }
+  close(read("Заглушка 400 — 3 шт").sum, .12 * Math.PI);
+});
