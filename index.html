@@ -355,6 +355,14 @@
   .issue .edit-position { margin-top: 5px; margin-right: 8px; }
   .draft-info { color: var(--ink); }
   .missing-size { display: block; margin-top: 3px; color: var(--amber); font-size: 12px; font-weight: 510; }
+  .sample-row, #table-wrap tbody .sample-row:hover { background: #fffbf1; }
+  .template-badge { display: inline-block; border-radius: 6px; padding: 2px 7px; color: #814900; background: #ffebbd; font-size: 12px; font-weight: 650; }
+  .sample-row .template-badge { margin: 0 7px 3px 0; }
+  .template-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 5px; }
+  .template-tip { margin-top: 10px; padding: 9px 11px; display: flex; align-items: center; gap: 9px; color: #714711; background: #fff9eb; border-radius: 9px; font-size: 12px; }
+  .template-tip span { flex: 1; }
+  .apply-template { color: #194dc2; border-color: #bfcef0; background: #fff; }
+  @media (max-width: 465px) { .template-tip { flex-wrap: wrap; } .template-tip span { min-width: 145px; } }
   @media (max-width: 1080px) { .item .edit-position { display: flex; padding: 4px 0; } }
 </style>
 </head>
@@ -406,6 +414,7 @@
           <span id="editor-status" role="status"></span>
           <button type="button" class="button small" id="undo" hidden>↶ Вернуть текст</button>
         </div>
+        <div class="template-tip" id="template-tip" role="status" hidden></div>
         <div class="templates" aria-label="Шаблоны строк">
           <button type="button" class="chip" data-template="duct"><svg class="part-icon" aria-hidden="true" width="38" height="30"><use href="#part-duct"/></svg>Прямоуг.</button>
           <button type="button" class="chip" data-template="round"><svg class="part-icon" aria-hidden="true" width="38" height="30"><use href="#part-round"/></svg>Круглый</button>
@@ -502,8 +511,10 @@
   <dialog id="help">
     <div class="dialog-heading"><h2>Как вводить спецификацию</h2><form method="dialog"><button class="button small">Закрыть</button></form></div>
     <div class="dialog-body">
+      <p>Кнопки под полем ввода вставляют строку с пометкой «Шаблон». Она не влияет на площадь и метраж и не попадёт в выгрузку. Замените размеры на свои или нажмите «Применить», если пример подходит.</p>
       <p>Откройте файл Excel в формате XLSX или вставьте диапазон вместе с заголовками. Поддерживаются колонки «Наименование», «Сечение», «Ширина», «Высота», «Диаметр», «Длина», «Ед. изм.» и «Кол-во». Если единица количества указана в метрах, количество принимается за общий метраж. Для нескольких одинаковых деталей укажите количество в штуках.</p>
       <p>«Воздуховод 400» означает круглый воздуховод Ø400 мм. В короткой записи «Тройник 400-500-400 1 шт» средний размер задаёт магистраль Ø500 мм, крайние — ответвление Ø400 мм. Если крайние размеры различаются, уточните размер ветки. Для площади добавьте длину магистрали и длину ветки, например <code>Тройник 400-500-400 L1=600 L2=250 1 шт</code>.</p>
+      <p>«Отвод 250 90гр -50 шт» — это 50 отводов Ø250 мм с углом 90°. Для расчёта площади допишите радиус по оси в конце строки, например <code>R375</code>, если он равен 375 мм.</p>
       <p>Размеры неполных позиций видны сразу. Их площадь не входит в итог до уточнения. Кнопка «Править» открывает исходную строку, схему детали и пояснения к размерам.</p>
       <p>В ведомости объёмов работ (ВОР) название системы считывается из колонки «Система», заголовков вроде «В2» и «Система ДВ3» или кода на вкладке Excel. Пустая ячейка в колонке системы продолжает предыдущую группу. Кнопка «Оставить воздуховоды и фасонные изделия» убирает прочее оборудование из списка. Проверьте оставшиеся строки с ошибками.</p>
       <p>Можно вставить текст заявки, например <code>Нужно 10 метров воздуховода 500×300, ещё такого же 5 м, круглого диаметром 250 — 6 м</code>. Указывайте метры в каждой фразе. Слова «ещё 5 м» или «такого же» повторяют только сечение предыдущего прямого участка. После пустой строки, таблицы, фасонки или ошибки укажите размер заново.</p>
@@ -597,6 +608,7 @@ const geometry = (() => {
   );
   const MEASURE = new RegExp(`^(${NUMBER})\\s*(${LENGTH_UNIT})?`, "u");
   const COUNT = new RegExp(`(?:^|\\s|[×*])(${NUMBER})\\s*(?:шт(?:ук[аи]?)?|pcs)\\.?$`, "u");
+  const TRAILING_RADIUS = /[,;]?\s*((?:[rр]|радиус(?:\s+по\s+оси)?)\s*[:=]?\s*\d+(?:[.,]\d+)?\s*(?:мм|см|м)?)$/u;
   const FLAT_NUMBER = new RegExp(`^${NUMBER}$`, "u");
   const RADIUS_LABEL = /^(?:радиус(?:\s+по\s+оси)?|r|р)\s*[:=]?\s*/u;
   const ANGLE_LABEL = /^(?:угол\s*[:=]?\s*)?/u;
@@ -633,7 +645,7 @@ const geometry = (() => {
       .replace(/^(?:воздухов[оа]д[а-я]*|воздуход|воздухвод|воздуховот|возд(?:ух)?ов?\.?|возд\.?|в[./-]\s*(?:в|д)\.?|вв)(?=\s|[:=])/u, "воздуховод")
       .replace(/^(?:тр\.|тройн\.?|троиник|тройнк|тройнник|тройниk)(?=\s)/u, "тройник")
       .replace(/^(?:загл\.?|заглуш\.?)(?=\s)/u, "заглушка")
-      .replace(/^(?:отв\.?|отвoд|колено)(?=\s)/u, "отвод")
+      .replace(/^(?:отв\.?|отвoд|колено)(?=[\s:ø⌀∅φфдd\d])/u, "отвод")
       .replace(/^(?:врез\.?|вр\.)(?=\s)/u, "врезка")
       .replace(/^(?:крест\.?)(?=\s)/u, "крестовина")
       .replace(/^(воздуховод|тройник|отвод|заглушка|врезка|переход)\s*[-:]\s*(?=[ø⌀∅φфдd\d])/u, "$1 ")
@@ -643,20 +655,16 @@ const geometry = (() => {
       .replace(/^(воздуховод)\s+с\s+сечением\s+/u, "$1 ")
       .replace(/^(воздуховод)\s+(\d+)\s*мм\s*(?:[—–-]\s*)?(?:l|длина)\s*[:=]?\s*/u, "$1 ø$2 мм l")
       .replace(/^(воздуховод\s+(?:[ø⌀∅φфдd]\s*)?\d+(?:\s*[xх×*]\s*\d+)?(?:\s*мм)?)[–—-](\d+(?:[.,]\d+)?\s*(?:м|метр(?:а|ов)?))(?=\s|$)/u, "$1 $2")
-      .replace(/^(отвод)\s+(30|45|60|90)\s*[-–—/]\s*((?:[ø⌀∅φфдd]\s*)?\d{3,4})(?=\s|$)/u, "$1 $3 $2°")
-      .replace(/^отвод\s+(30|45|60|90)\s+((?:[ø⌀∅φфдd]\s*)?\d{3,4})(?=\s|$)/u, "отвод $2 $1°")
-      .replace(/^отвод\s+((?:[ø⌀∅φфдd]\s*)?\d+(?:[хx×*]\d+)?)\s*[-–—/]\s*(\d{1,3})\s*°?(?=\s|$)/u, "отвод $1 $2°")
-      .replace(/^отвод\s+((?:[ø⌀∅φфдd]\s*)?\d+)\s*[хx×*]\s*(\d{1,3})\s*°/u, "отвод $1 $2°")
+      .replace(/(\d)\s*(?:[°º]|гр(?:ад(?:ус(?:ов|а|ы)?)?)?\.?(?![а-яa-z]))/gu, "$1°")
       .replace(/^(?:воздуховод\s+)?кругл?\.?(?=\s+\d)/u, "круглый воздуховод")
       .replace(/^(?:тройник|тройн\.?)\s*(?:круглый|кругл\.?)\s+/u, "тройник ")
       .replace(/^(?:переход|переходник|перех\.?|преход)\s+с\s+/u, "переход ")
-      .replace(/^отвод\s+(\d{1,3})\s*(?:°|град(?:усов)?\.?)\s*[-–—]?\s*((?:[ø⌀∅φфдd]\s*)?\d+(?:\s*[xх×*]\s*\d+)?)(?=\s|$)/u, "отвод $2 $1°")
       .replace(/^(воздуховод|тройник|переход|отвод|заглушка)\s*[:=]?\s*№?\s*(?:диам\.?|диаметр|dn|дн|ф|d)\s*[-:=]\s*(?=\d)/u, "$1 ø")
       .replace(/(\d)\s*(м(?:м)?|метр(?:а|ов)?)\s*[,;]?\s*(?:кол(?:ичество|[-.]?\s*во)\s*[:=]?\s*)(\d+)\s*(?:шт\.?)?$/u, "$1 $2 $3 шт")
       .replace(/^(воздуховод\s+)?((?:[ø⌀∅φфдd]\s*)?\d+(?:\s*[xх×*]\s*\d+)?(?:\s*мм)?)\s+[—–-]\s+(?=\d)/u, "$1$2 ")
       .replace(/^(воздуховод\s+)?(\d+\s*[×хx*]\s*\d+)\s*[×хx*]\s*(\d+(?:[.,]\d+)?)\s*(мм|м)(?=\s|$)/u, "$1$2 $3 $4")
       .replace(/^(воздуховод\s+)([ø⌀∅φфдd]\s*\d+)\s*[×хx*]\s*(\d+(?:[.,]\d+)?)\s*(мм|м)(?=\s|$)/u, "$1$2 $3 $4")
-      .replace(/(\d|мм|°)\s*[-–—,;]\s*(\d+)\s*(?:шт(?:ук[аи]?)?|pcs)\.?$/u, "$1 $2 шт")
+      .replace(/(\d|мм|°)\s*(?:[-–—−;]|(?<!\d),|,(?!\d))\s*(\d+(?:[.,]\d+)?)\s*(?:шт(?:ук[аи]?)?|pcs)\.?(?=$|[\s,;]*[rр])/u, "$1 $2 шт")
       .replace(/^(тройник|крестовина)\s*[:=]?\s*([\s\S]*)$/u, (_, type, body) => {
         return type + " " + body.replace(/\s*[,;]?\s*(?:кол(?:ичество|[-.]?\s*во)\s*[:=]?\s*)(\d+)\s*(?:шт\.?)?$/u, " $1 шт")
           .replace(/(\d)\s+на\s+(?=\d)/gu, "$1-")
@@ -1098,11 +1106,24 @@ const geometry = (() => {
     return result;
   }
 
+  // Strip the piece count before interpreting dashes between diameter and angle.
+  function elbowSizes(body) {
+    return body
+      .replace(/^(\d+(?:[.,]\d+)?)°\s*[-–—/,]?\s*((?:[ø⌀∅φфдd]\s*)?\d+(?:\s*[xх×*]\s*\d+)?(?:\s*мм)?)(?=\s|$)/u, "$2 $1°")
+      .replace(/^(30|45|60|90)(?:\s*[-–—/]\s*|\s+)((?:[ø⌀∅φфдd]\s*)?\d{3,4})(?=\s|$)/u, "$2 $1°")
+      .replace(/^((?:[ø⌀∅φфдd]\s*)?\d+(?:\s*[хx×*]\s*\d+)?(?:\s*мм)?)\s*[-–—/]\s*(\d{1,3}(?:[.,]\d+)?)°?(?=\s|$)/u, "$1 $2°")
+      .replace(/^((?:[ø⌀∅φфдd]\s*)?\d+)\s*[хx×*]\s*(\d{1,3}(?:[.,]\d+)?)°/u, "$1 $2°");
+  }
+
   function parseEntry(description, columns = {}, previousSection = null) {
     const { kind } = description;
-    const countMatch = description.body.match(COUNT);
-    let body = countMatch ? description.body.slice(0, countMatch.index).trim() : description.body;
+    let body = description.body;
+    // Users often append the missing radius after the piece count.
+    const radius = kind === "elbow" && body.match(TRAILING_RADIUS);
+    const countMatch = (radius ? body.slice(0, radius.index) : body).match(COUNT);
+    if (countMatch) body = (body.slice(0, countMatch.index) + (radius ? " " + radius[1] : "")).trim();
     const quantity = columns.count ?? (countMatch ? pieceCount(countMatch[1]) : 1);
+    if (kind === "elbow") body = elbowSizes(body);
     if (kind === "tee") {
       const sizes = columns.section ? (columns.section + " " + body).trim() : body;
       const expanded = shortTee(sizes, columns, quantity);
@@ -1147,6 +1168,20 @@ const geometry = (() => {
     RADIUS_LABEL, normalize, unitKey, pieceCount, describe, parseEntry
   };
 })();
+
+const TEMPLATES = {
+  request: "Воздуховод сечением 500×300 нужно 20 метров, ещё такого же 15 метров, круглого диаметром 250 — 10 метров.",
+  duct: "Воздуховод 1000×400 10 м",
+  round: "Воздуховод Ø250 6 м",
+  elbow: "Отвод Ø250 90° R375 2 шт",
+  transition: "Переход 500×300 → Ø250 L300 мм",
+  cap: "Заглушка 500×300 4 шт",
+  offset: "Утка 500×300 L600 S200",
+  tee: "Тройник Ø315 L500 → Ø200 L150",
+  cross: "Крестовина 600×300 L500 → 300×200 L150",
+  branch: "Врезка Ø200 L150"
+};
+const TEMPLATE_MARK = "[Шаблон] ";
 
 const { readSpecification, omitRows, systemHeading, keepParts } = (() => {
   const {
@@ -1497,6 +1532,7 @@ const { readSpecification, omitRows, systemHeading, keepParts } = (() => {
     let sum = 0;
     let ductLength = 0;
     let valid = 0;
+    let templateCount = 0;
     let previous = null;
     const groups = new Map();
 
@@ -1522,6 +1558,18 @@ const { readSpecification, omitRows, systemHeading, keepParts } = (() => {
     for (const record of records) {
       const raw = record.raw.replace(/\\[ \t]*$/u, "");
       if (!raw.trim() || /^\s*\|(?:\s*:?-+:?\s*\|)+\s*$/u.test(raw)) {
+        previous = null;
+        continue;
+      }
+      if (raw.trimStart().startsWith(TEMPLATE_MARK)) {
+        const templateText = raw.trimStart().slice(TEMPLATE_MARK.length).trim();
+        try {
+          const templateItem = plainTableEntry([templateText]);
+          rows.push({ ...record, system, templateItem, templateText });
+          templateCount++;
+        } catch (error) {
+          rows.push({ ...record, system, error: error.message });
+        }
         previous = null;
         continue;
       }
@@ -1593,7 +1641,7 @@ const { readSpecification, omitRows, systemHeading, keepParts } = (() => {
     }
 
     const recognized = valid + rows.filter(row => row.draft).length;
-    return { rows, sum, ductLength, groups: [...groups.values()], valid, recognized, ignored, lineCount };
+    return { rows, sum, ductLength, groups: [...groups.values()], valid, recognized, templateCount, ignored, lineCount };
   }
 
 
@@ -1635,7 +1683,7 @@ const { readSpecification, omitRows, systemHeading, keepParts } = (() => {
   function keepParts(text, parsed) {
     const remove = new Set();
     parsed.rows.forEach((row, id) => {
-      if (!row.item && !row.draft && !row.part) remove.add(id);
+      if (!row.item && !row.templateItem && !row.draft && !row.part) remove.add(id);
     });
     const filtered = omitRows(text, parsed.rows, remove);
     const output = splitRecords(filtered).records.filter(({ raw }) => {
@@ -1936,18 +1984,7 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
 
 (() => {
   const DEMO = "Воздуховод 1000×400 10 м\nВоздуховод Ø250 6 м\nОтвод Ø250 90° R375 2 шт";
-  const TEMPLATES = {
-    request: "Воздуховод сечением 500×300 нужно 20 метров, ещё такого же 15 метров, круглого диаметром 250 — 10 метров.",
-    duct: "Воздуховод 1000×400 10 м",
-    round: "Воздуховод Ø250 6 м",
-    elbow: "Отвод Ø250 90° R375 2 шт",
-    transition: "Переход 500×300 → Ø250 L300 мм",
-    cap: "Заглушка 500×300 4 шт",
-    offset: "Утка 500×300 L600 S200",
-    tee: "Тройник Ø315 L500 → Ø200 L150",
-    cross: "Крестовина 600×300 L500 → 300×200 L150",
-    branch: "Врезка Ø200 L150"
-  };
+
 
   const source = document.querySelector("#source");
   const exampleHint = source.placeholder;
@@ -2125,8 +2162,8 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
     return parts.join(" · ");
   }
 
-  function editPosition(row) {
-    if (renderFrame !== undefined || !window.openPositionGuide) return;
+  function editPosition(row, applyTemplate = false) {
+    if (renderFrame !== undefined) return;
     const index = specification.rows.indexOf(row);
     if (index < 0) return;
     const text = source.value, rows = specification.rows;
@@ -2152,8 +2189,9 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
       return a?.kind === "duct" && b?.kind === "duct" && a.section.d === b.section.d &&
         a.section.a === b.section.a && a.section.b === b.section.b;
     }
-    window.openPositionGuide({
-      row, text: row.raw,
+    const guide = {
+      row: row.templateItem ? { ...row, item: row.templateItem } : row,
+      text: row.templateText ?? row.raw,
       preview: value => inspect(value)?.current,
       save(value) {
         if (value === row.raw) return;
@@ -2168,11 +2206,25 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
         const top = source.scrollTop;
         source.value = check.nextText;
         source.scrollTop = top;
-        changed("Позиция изменена");
+        changed(row.templateItem ? "Позиция добавлена в расчёт" : "Позиция изменена");
         previous = backup;
         render(check.next);
       }
-    });
+    };
+    if (applyTemplate) {
+      const error = guide.save(guide.text);
+      if (error) status.textContent = error;
+    } else {
+      window.openPositionGuide(guide);
+    }
+  }
+
+  function applyButton(row) {
+    const button = el("button", "button small apply-template", "Применить");
+    button.type = "button";
+    button.title = "Включить в расчёт · " + row.templateText;
+    button.addEventListener("click", () => editPosition(row, true));
+    return button;
   }
 
   function editButton(row, label) {
@@ -2195,7 +2247,7 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
       tr.append(el("td", "", row.positionNumber || id + 1), cell, tools);
       return tr;
     }
-    const tr = el("tr", row.error ? "issue-row" : "");
+    const tr = el("tr", row.error ? "issue-row" : row.templateItem ? "sample-row" : "");
     const lineCell = el("td");
     const lineNumber = el("button", "source-line", row.positionNumber || id + 1);
     lineNumber.type = "button";
@@ -2229,7 +2281,7 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
       }
       tr.append(cell);
     } else {
-      const item = row.item;
+      const item = row.item || row.templateItem;
       const { position, section, unit, quantity } = reportFields(item);
       const cell = el("td");
       const label = el("div", "item");
@@ -2239,7 +2291,13 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
       const mobile = unit === "м" ? `${section} мм · ${excelNumber(quantity)} м`
         : `${detail} · ${quantity} шт`;
       text.append(el("span", "mobile-detail", mobile));
-      text.append(editButton(row, "позицию " + (id + 1)));
+      const edit = editButton(row, "позицию " + (id + 1));
+      if (row.templateItem) {
+        text.prepend(el("span", "template-badge", "Шаблон"));
+        const actions = el("div", "template-actions");
+        actions.append(edit, applyButton(row));
+        text.append(actions);
+      } else text.append(edit);
       label.append(itemIcon(item.icon, false), text);
       cell.append(label);
       const dimensions = el("td", "dimensions report-section", section);
@@ -2247,7 +2305,7 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
       tr.append(cell, dimensions, el("td", "report-manufacturer", item.manufacturer),
         el("td", "metric report-unit", unit),
         el("td", "metric report-quantity align-end", excelNumber(quantity)),
-        el("td", "metric align-end row-area", areaText(item.area)));
+        el("td", "metric align-end row-area", row.templateItem ? "—" : areaText(item.area)));
     }
     tr.append(tools);
     return tr;
@@ -2312,17 +2370,30 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
     // Keep source line numbers aligned for spreadsheets and multi-line lists.
     const wrap = lineCount === 1 && !/[\t|;]/u.test(source.value) ? "soft" : "off";
     if (source.wrap !== wrap) source.wrap = wrap;
-    const errors = rows.length - valid;
+    const pending = specification.templateCount;
+    const errors = rows.length - valid - pending;
+    const tip = document.querySelector("#template-tip");
+    tip.hidden = !pending;
+    tip.replaceChildren();
+    if (pending === 1) {
+      tip.append(el("span", "", "Шаблон не учтён. Измените размеры или подтвердите их."), applyButton(rows.find(row => row.templateItem)));
+    } else if (pending > 1) {
+      tip.append(el("span", "", "Шаблонов вне расчёта · " + pending + ". Измените размеры или нажмите «Применить» у нужной позиции ниже."));
+    }
     if (!errors) onlyErrors = false;
     gutter.textContent = Array.from({ length: lineCount }, (_, index) => index + 1).join("\n");
     syncGutter();
 
-    total.textContent = !valid && specification.recognized ? "—" : areaText(sum);
+    total.textContent = !valid && (specification.recognized || pending) ? "—" : areaText(sum);
     total.classList.toggle("compact", total.textContent.length > 10);
     caption.textContent = !valid && specification.recognized ? "Уточните размеры для расчёта площади" : errors
-      ? `В итоге ${valid} из ${rows.length} позиций · ${errors} к уточнению`
+      ? `В итоге ${valid} из ${rows.length - pending} позиций · ${errors} к уточнению`
       : (valid ? "Итог по всем позициям" : "Площадь появится после ввода");
-    caption.classList.toggle("warning", errors > 0);
+    if (pending) {
+      const notice = pending === 1 ? "Шаблон не учтён" : "Шаблонов вне расчёта · " + pending;
+      caption.textContent = errors ? caption.textContent + ". " + notice : notice;
+    }
+    caption.classList.toggle("warning", errors > 0 || pending > 0);
     rowCount.textContent = decimal.format(specification.recognized);
     totalLength.textContent = `${decimal.format(ductLength)} м`;
     copy.disabled = !valid;
@@ -2334,8 +2405,9 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
     ductsOnly.hidden = !source.value.trim() || !(workbookActive || /[\t|]/u.test(source.value));
     undo.hidden = previous === null;
     badge.hidden = rows.length === 0;
-    badge.classList.toggle("warn", errors > 0);
+    badge.classList.toggle("warn", errors > 0 || pending > 0);
     badge.textContent = errors ? `${errors} к уточнению` : `${valid} ${plural(valid, ["позиция", "позиции", "позиций"])}`;
+    if (pending && !errors) badge.textContent = "В расчёте · " + valid;
     filter.hidden = !errors;
     filter.setAttribute("aria-pressed", String(onlyErrors));
     filter.textContent = onlyErrors ? "Все строки" : "К уточнению";
@@ -2395,7 +2467,20 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
     source.scrollLeft = 0;
   }
 
-  source.addEventListener("input", () => changed());
+  // Only a marked line can be a template. A manually typed identical line counts.
+  const templateKey = text => geometry.normalize(text).replace(/\s+/gu, "").replace(/[хx*]/gu, "×");
+  const originalSizes = new Set(Object.values(TEMPLATES).map(templateKey));
+  source.addEventListener("input", () => {
+    if (source.value.includes(TEMPLATE_MARK)) {
+      const markers = [...source.value.matchAll(/^([ \t]*)\[Шаблон\] (.*)$/gm)];
+      for (const match of markers.reverse()) {
+        if (originalSizes.has(templateKey(match[2]))) continue;
+        const index = match.index + match[1].length;
+        source.setRangeText("", index, index + TEMPLATE_MARK.length, "preserve");
+      }
+    }
+    changed();
+  });
   source.addEventListener("scroll", syncGutter);
   source.addEventListener("focus", () => {
     if (isDemo) requestAnimationFrame(() => {
@@ -2583,13 +2668,15 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
 
   for (const button of document.querySelectorAll("[data-template]")) {
     button.addEventListener("click", () => {
-      const template = TEMPLATES[button.dataset.template];
+      const template = TEMPLATE_MARK + TEMPLATES[button.dataset.template];
+      onlyErrors = false;
       if (isDemo || !source.value.trim()) insertText(template, true);
       else {
         source.setSelectionRange(source.value.length, source.value.length);
         insertText((source.value.endsWith("\n") ? "" : "\n") + template);
       }
       source.scrollTop = source.scrollHeight;
+      source.scrollLeft = 0;
     });
   }
 

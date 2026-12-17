@@ -72,7 +72,7 @@ window.openPositionGuide = function openPositionGuide({ row, text, preview, save
   body.append(label, source, alert, picture, tip, metrics);
   const footer = node("div", "pg-actions");
   const total = node("output");
-  const submit = node("button", "button pg-save", "Сохранить");
+  const submit = node("button", "button pg-save", row.templateItem ? "Применить" : "Сохранить");
   footer.append(total, submit);
   dialog.append(css, header, body, footer);
 
@@ -96,7 +96,7 @@ window.openPositionGuide = function openPositionGuide({ row, text, preview, save
       : kind === "offset" && (item?.angle || item?.radius) ? "bends" : kind;
     const guide = Object.hasOwn(guides, type) ? guides[type] : null;
     const name = item?.name || guide?.[0] || "Позиция";
-    title.textContent = "Правка · " + name;
+    title.textContent = (row.templateItem ? "Шаблон · " : "Правка · ") + name;
     picture.hidden = !guide;
     if (guide && image.dataset.type !== type) {
       image.dataset.type = type;

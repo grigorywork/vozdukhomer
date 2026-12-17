@@ -244,3 +244,55 @@ test("Короткие размеры в колонках ВОР и в пере�
   }
   close(read("Заглушка 400 — 3 шт").sum, .12 * Math.PI);
 });
+
+test("Вставленный шаблон не влияет на результат до подтверждения", () => {
+  const cross = "Крестовина 600×300 L500 → 300×200 L150";
+  const source = ["В2", cross, "[Шаблон] " + cross, "[Шаблон] Воздуховод Ø250 6 м"].join("\n");
+  const r = read(source);
+  assert.equal(r.templateCount, 2);
+  assert.equal(r.valid, 1);
+  assert.equal(r.recognized, 1);
+  assert.equal(r.ductLength, 0);
+  assert.equal(r.groups.length, 0);
+  assert.equal(r.rows[1].item, undefined);
+  assert.equal(r.rows[1].templateItem.kind, "cross");
+  assert.equal(r.rows[1].system, "В2");
+  close(r.sum, read(cross).sum);
+  assert.equal(keepParts(source, r).text, source);
+  close(read(source.replace("[Шаблон] ", "")).sum, 2 * r.sum);
+});
+
+test("Отводы с сокращениями угла, тире перед количеством и дописанным радиусом", () => {
+  for (const source of [
+    "отвод 250 90гр -50 шт", "ОТВОД 250 90 ГР. — 50 ШТ.",
+    "отв. Ø250 90 град. - 50 штук", "колено ф250/90гр–50шт",
+    "Отвод 250-90°-50шт", "отвод 250х90гр. 50 шт",
+    "отвод 90гр 250-50шт", "отвод 90° ф250, 50 шт",
+    "отвод Д250 90 градусов −50шт", "Отвод 250 мм 90гр.-50шт",
+    "Отв.250 90º 50 шт.", "отвод 250 на 90гр -50 шт"
+  ]) {
+    const r = read(source);
+    assert.equal(r.recognized, 1, source);
+    assert.equal(r.valid, 0, source);
+    assert.equal(r.sum, 0, source);
+    assert.match(r.rows[0].error, /радиус/, source);
+    const { section, angle, quantity } = r.rows[0].draft;
+    close(section.d, .25);
+    assert.equal(angle, 90, source);
+    assert.equal(quantity, 50, source);
+    const filled = read(source + " R375");
+    assert.equal(filled.valid, 1, source);
+    close(filled.sum, Math.PI * .25 * .375 * Math.PI / 2 * 50);
+  }
+  const r = read("отвод 500х300 45гр. R400 -12шт");
+  close(r.sum, 1.6 * .4 * Math.PI / 4 * 12);
+  for (const count of ["0", "1,5", "2.5"]) {
+    for (const tail of ["R375 -" + count + "шт", "-" + count + "шт R375"]) {
+      const invalid = read("отвод 250 90гр " + tail);
+      assert.equal(invalid.valid, 0, tail);
+      assert.equal(invalid.sum, 0, tail);
+    }
+  }
+  const sheet = read("Наименование\tСечение\tРадиус, мм\tКол-во\nОтвод 90гр.\t250\t375\t50");
+  close(sheet.sum, Math.PI * .25 * .375 * Math.PI / 2 * 50);
+});
