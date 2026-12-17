@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Set up Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload calculator
         uses: actions/upload-pages-artifact@v3
         with:
