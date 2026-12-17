@@ -1,0 +1,1669 @@
+<!doctype html>
+<!-- Built by build.py from the files in src. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f6fb">
+<title>Воздухомер — калькулятор воздуховодов</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f4f6fb;
+    --paper: #fff;
+    --ink: #17243b;
+    --secondary: #53617a;
+    --muted: #65738a;
+    --line: #e4e9f2;
+    --blue: #244ed1;
+    --navy: #142542;
+    --green: #08684c;
+    --green-wash: #e8f7ef;
+    --amber: #835112;
+    --amber-wash: #fff3da;
+    --radius: 17px;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; min-width: 290px; color: var(--ink); background: var(--page); }
+  button, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .48; }
+  button:focus-visible, summary:focus-visible { outline: 2px solid #5078ff; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .screen-reader-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  h1, h2, p { margin: 0; }
+  canvas { vertical-align: middle; flex: none; }
+  .container { width: min(1192px, calc(100% - 64px)); margin-inline: auto; }
+  .header { background: var(--paper); border-bottom: 1px solid var(--line); }
+  .header-inner { height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 750; letter-spacing: -.5px; }
+  .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--blue); color: #fff; }
+  .intro { padding: 38px 0 25px; }
+  h1 { font-size: clamp(29px, 4vw, 43px); line-height: 1.14; letter-spacing: -.039em; font-weight: 760; }
+  .intro p { color: var(--secondary); margin-top: 9px; font-size: 16px; }
+  h2 { font-size: 17px; letter-spacing: -.02em; line-height: 1.35; font-weight: 730; }
+  .workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, .51fr); align-items: stretch; gap: 18px; }
+  .card { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); box-shadow: 0 2px 6px #202f5710; }
+  .editor-card { padding: 19px 21px 17px; }
+  .card-heading, .report-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .card-heading h2, .report-heading h2 { display: flex; align-items: center; gap: 9px; }
+  .heading-icon { color: var(--blue); }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 35px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; color: var(--secondary); background: var(--paper); white-space: nowrap; font-size: 13px; font-weight: 650; }
+  .button:hover:not(:disabled) { background: #f2f5fc; color: var(--ink); border-color: #cdd8f2; }
+  .button.text { border-color: transparent; background: transparent; }
+  .button.primary { border-color: #dce5ff; background: #edf2ff; color: #2248b7; }
+  .button.primary:hover:not(:disabled) { background: #e3ebff; }
+  .button.small { min-height: 28px; padding: 3px 8px; font-size: 12px; }
+
+  .edit-box { position: relative; display: flex; margin-top: 14px; height: 152px; min-height: 110px; max-height: 60vh; resize: vertical; overflow: hidden; border: 1px solid #dce4f2; background: #f8faff; border-radius: 10px; }
+  .edit-box:focus-within { border-color: #6588ed; box-shadow: 0 0 0 3px #385ce813; }
+  .line-gutter, textarea { font: 13px/25px ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; padding-block: 12px; }
+  .line-gutter { padding-inline: 9px; flex: 0 0 auto; min-width: 34px; overflow: hidden; text-align: right; white-space: pre; color: #6a7993; background: #f1f5fd; border-right: 1px solid #e8eef9; user-select: none; }
+  textarea { display: block; width: 100%; padding-inline: 13px 15px; border: 0; outline: 0; background: transparent; color: var(--ink); resize: none; tab-size: 4; }
+  textarea::placeholder { color: #6b7890; }
+  .editor-note { display: flex; justify-content: space-between; align-items: flex-start; gap: 9px; margin-top: 9px; color: var(--muted); font-size: 12px; }
+  .editor-note [role="status"] { color: var(--blue); text-align: right; }
+  .templates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 13px; }
+  .templates-label { color: var(--muted); font-size: 12px; font-weight: 650; padding-right: 3px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; min-height: 29px; padding: 3px 8px; border: 1px solid #e2e8f3; border-radius: 6px; background: #fff; color: #3d4d69; font-size: 12px; font-weight: 600; }
+  .chip canvas { color: #5a6d9d; }
+  .chip:hover { background: #eef3ff; border-color: #cbd9fa; color: #253f96; }
+
+  .total-card { position: relative; display: flex; flex-direction: column; isolation: isolate; overflow: hidden; min-height: 280px; border-color: #192e51; padding: 20px 21px 18px; background: var(--navy); color: #fff; }
+  .blueprint { position: absolute; z-index: -1; top: 16px; right: 0; width: 64%; height: 210px; opacity: .76; mask-image: radial-gradient(ellipse at 68% 48%, #000 29%, transparent 76%); pointer-events: none; }
+  .total-heading { display: flex; align-items: center; gap: 9px; color: #d5e0f6; }
+  .total-heading canvas { color: #a7c7ff; }
+  .area { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; line-height: 1.05; margin-top: 21px; }
+  .area strong { font-size: clamp(35px, 4.65vw, 65px); letter-spacing: -.068em; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0; }
+  .area strong.compact { font-size: clamp(27px, 3.2vw, 44px); letter-spacing: -.05em; }
+  .area span { color: #a9e5d7; font-size: 23px; font-weight: 650; }
+  .total-caption { color: #baC8df; font-size: 13px; margin-top: 9px; }
+  .total-caption.warning { color: #ffdb9c; }
+  .stats { display: grid; grid-template-columns: 1fr 1.2fr; gap: 9px; margin-top: auto; padding-top: 17px; }
+  .stat { min-width: 0; padding: 8px 10px; border: 1px solid #365071; border-radius: 8px; background: #23395a; }
+  .stat dt { font-size: 11px; font-weight: 650; color: #c2cfea; }
+  .stat dd { margin: 2px 0 0; font-size: 17px; font-weight: 690; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .copy-total { width: 100%; margin-top: 10px; background: transparent; border-color: #405877; color: #e7efff; }
+  .copy-total:hover:not(:disabled) { background: #294266; border-color: #647a9b; color: #fff; }
+
+  .report { margin-top: 19px; overflow: hidden; }
+  .report-heading { min-height: 65px; padding: 13px 20px; }
+  .report-label { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+  .badge { display: inline-block; border-radius: 6px; padding: 3px 7px; white-space: nowrap; background: var(--green-wash); color: var(--green); font-size: 11px; font-weight: 680; }
+  .badge.warn { background: var(--amber-wash); color: var(--amber); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th { padding: 9px 13px; background: #f6f8fc; border-block: 1px solid #edf0f7; color: #54627d; font-size: 12px; font-weight: 650; white-space: nowrap; }
+  td { padding: 10px 13px; border-bottom: 1px solid #eef1f7; font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child, th:first-child { padding-left: 20px; width: 64px; }
+  td:last-child, th:last-child { padding-right: 21px; }
+  .source-line { min-width: 29px; padding: 2px 5px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .source-line:hover { background: #edf2ff; color: var(--blue); border-color: #e0e9ff; }
+  .item { display: flex; align-items: center; gap: 9px; font-weight: 660; }
+  .mobile-detail { display: none; }
+  .item-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 7px; color: #3d5eb1; background: #edf2ff; }
+  .item-icon.warn { color: var(--amber); background: var(--amber-wash); }
+  .dimensions, .metric { color: #4a5971; }
+  .metric { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .row-area { font-weight: 740; color: var(--ink); }
+  .align-end { text-align: right; }
+  .issue { color: var(--amber); }
+  .issue-row { background: #fffcf6; }
+  .issue-source { display: block; margin-top: 2px; overflow: hidden; max-width: min(68vw, 675px); text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
+  .empty { display: flex; align-items: center; justify-content: center; gap: 15px; min-height: 115px; padding: 17px; color: var(--muted); text-align: center; border-top: 1px solid var(--line); }
+  .report-footer { display: flex; justify-content: space-between; gap: 6px 15px; flex-wrap: wrap; padding: 9px 20px; border-top: 1px solid #edf0f7; background: #fbfcfe; color: var(--muted); font-size: 12px; }
+  .page-footer { display: flex; align-items: center; gap: 7px; padding-block: 13px 24px; color: var(--muted); font-size: 12px; }
+
+  dialog { width: min(610px, calc(100% - 26px)); max-height: 90vh; padding: 0; overflow: auto; color: var(--ink); border: 1px solid #d7e1f3; border-radius: var(--radius); box-shadow: 0 25px 85px #07163144; }
+  dialog::backdrop { background: #101f3a9c; }
+  .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; padding: 17px 21px; background: #fff; border-bottom: 1px solid var(--line); }
+  .dialog-body { padding: 17px 21px 22px; font-size: 14px; color: var(--secondary); }
+  .dialog-body p + p { margin-top: 10px; }
+  .dialog-body ul { margin: 12px 0; padding-left: 20px; }
+  .dialog-body li + li { margin-top: 5px; }
+  .dialog-body code { font: .9em ui-monospace, Consolas, monospace; background: #edf2fd; border-radius: 3px; padding: 2px 4px; color: #253a65; }
+  .dialog-body summary { cursor: pointer; font-weight: 670; color: var(--ink); }
+  .dialog-body details { margin-top: 16px; }
+  .dialog-body details p { margin-top: 9px; }
+  .sheet-choice { display: grid; gap: 12px; }
+  .sheet-choice select { width: 100%; padding: 8px; border: 1px solid #d7e1f3; border-radius: 7px; color: var(--ink); background: #fff; }
+  .sheet-actions { display: flex; justify-content: flex-end; gap: 7px; }
+  .clipboard-text { margin-top: 10px; padding: 9px; border: 1px solid var(--line); border-radius: 7px; background: #f8faff; font: 13px/1.5 ui-monospace, monospace; }
+  .clipboard-text:focus-visible { outline: 2px solid #5078ff; }
+
+  @media (max-width: 940px) {
+    .container { width: calc(100% - 44px); }
+    .workbench { grid-template-columns: minmax(0, 1fr) minmax(250px, .55fr); gap: 13px; }
+    .editor-card, .total-card { padding-inline: 15px; }
+  }
+  @media (max-width: 700px) {
+    .container { width: calc(100% - 28px); }
+    .header-inner { height: 57px; }
+    .intro { padding: 25px 0 19px; }
+    .intro p { font-size: 14px; }
+    .workbench { grid-template-columns: 1fr; }
+    .total-card { min-height: 235px; }
+    .blueprint { width: 61%; height: 200px; top: 0; }
+    .area { margin-top: 12px; }
+    .area strong { font-size: 48px; }
+    .stats { padding-top: 12px; }
+    .report { margin-top: 13px; }
+    .report-heading, .report-footer { padding-inline: 12px; }
+    td, th { padding-inline: 8px; }
+    td:first-child, th:first-child { padding-left: 8px; width: 39px; }
+    td:last-child, th:last-child { padding-right: 12px; }
+  }
+  @media (max-width: 465px) {
+    .card-heading { align-items: flex-start; flex-wrap: wrap; gap: 0 7px; }
+    .card-heading h2 { min-height: 35px; font-size: 15px; }
+    .card-heading .tools { width: 100%; }
+    .tools { gap: 2px; }
+    .editor-card { padding: 12px; }
+    .editor-note { flex-wrap: wrap; }
+    .report-label { gap: 4px 8px; }
+    .report-label h2 { font-size: 15px; }
+    .report-heading { align-items: flex-start; flex-direction: column; }
+    .report-heading .button { padding-inline: 7px; }
+    .badge { font-size: 10px; }
+    .report-section, .report-manufacturer, .report-unit, .report-quantity { display: none; }
+    .report td { padding-block: 8px; }
+    .item { gap: 6px; align-items: flex-start; }
+    .item-icon { width: 23px; height: 23px; }
+    .mobile-detail { display: block; margin-top: 2px; color: var(--secondary); font-size: 11px; font-weight: 500; }
+  }
+</style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand"><span class="brand-mark"><canvas data-icon="brand" width="21" height="21" aria-hidden="true"></canvas></span>Воздухомер</div>
+      <button type="button" class="button text" id="show-help"><canvas data-icon="help" width="16" height="16" aria-hidden="true"></canvas>Справка</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="intro">
+      <h1>Площадь воздуховодов</h1>
+      <p>Вставьте спецификацию из Excel или введите размеры строками. Калькулятор сразу посчитает воздуховоды и фасонку в м².</p>
+    </div>
+
+    <div class="workbench">
+      <section class="card editor-card" aria-labelledby="input-title">
+        <div class="card-heading">
+          <h2 id="input-title"><canvas class="heading-icon" data-icon="input" width="19" height="19" aria-hidden="true"></canvas>Исходные данные</h2>
+          <div class="tools">
+            <button type="button" class="button primary" id="paste"><canvas data-icon="paste" width="15" height="15" aria-hidden="true"></canvas>Вставить</button>
+            <button type="button" class="button" id="open-excel"><canvas data-icon="sheet" width="15" height="15" aria-hidden="true"></canvas>Открыть Excel</button>
+            <input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+            <button type="button" class="button text" id="clear">Очистить</button>
+          </div>
+        </div>
+        <div class="edit-box">
+          <div class="line-gutter" id="gutter" aria-hidden="true">1</div>
+          <textarea id="source" aria-labelledby="input-title" aria-describedby="unit-note" wrap="off" spellcheck="false" placeholder="Например, Воздуховод 1000х400 10 м"></textarea>
+        </div>
+        <div class="editor-note">
+          <span id="unit-note">Сечения и размеры фасонки — мм, метраж — м</span>
+          <span id="editor-status" role="status"></span>
+          <button type="button" class="button small" id="undo" hidden>Вернуть текст</button>
+        </div>
+        <div class="templates" aria-label="Шаблоны строк">
+          <span class="templates-label">Шаблоны</span>
+          <button type="button" class="chip" data-template="duct"><canvas data-icon="duct" width="14" height="14" aria-hidden="true"></canvas>Прямоугольный</button>
+          <button type="button" class="chip" data-template="round"><canvas data-icon="round" width="14" height="14" aria-hidden="true"></canvas>Круглый</button>
+          <button type="button" class="chip" data-template="elbow"><canvas data-icon="elbow" width="14" height="14" aria-hidden="true"></canvas>Отвод</button>
+          <button type="button" class="chip" data-template="transition"><canvas data-icon="transition" width="14" height="14" aria-hidden="true"></canvas>Переход</button>
+          <button type="button" class="chip" data-template="cap"><canvas data-icon="cap" width="14" height="14" aria-hidden="true"></canvas>Заглушка</button>
+          <button type="button" class="chip" data-template="offset"><canvas data-icon="offset" width="14" height="14" aria-hidden="true"></canvas>Утка</button>
+          <button type="button" class="chip" data-template="tee"><canvas data-icon="tee" width="14" height="14" aria-hidden="true"></canvas>Тройник</button>
+          <button type="button" class="chip" data-template="cross"><canvas data-icon="cross" width="14" height="14" aria-hidden="true"></canvas>Крестовина</button>
+          <button type="button" class="chip" data-template="branch"><canvas data-icon="branch" width="14" height="14" aria-hidden="true"></canvas>Врезка</button>
+        </div>
+      </section>
+
+      <section class="card total-card" aria-labelledby="total-title">
+        <canvas id="blueprint" class="blueprint" width="320" height="210" aria-hidden="true"></canvas>
+        <h2 id="total-title" class="total-heading"><canvas data-icon="area" width="19" height="19" aria-hidden="true"></canvas>Площадь поверхности</h2>
+        <div class="area"><strong id="total">0,00</strong><span>м²</span></div>
+        <p class="total-caption" id="total-caption" aria-live="polite"></p>
+        <dl class="stats">
+          <div class="stat"><dt>Распознано позиций</dt><dd id="total-rows">0</dd></div>
+          <div class="stat"><dt>Длина прямых участков</dt><dd id="total-length">0 м</dd></div>
+        </dl>
+        <button type="button" class="button copy-total" id="copy-total"><canvas data-icon="copy" width="15" height="15" aria-hidden="true"></canvas><span>Скопировать итог</span></button>
+      </section>
+    </div>
+
+    <section class="card report" aria-labelledby="report-title">
+      <div class="report-heading">
+        <div class="report-label">
+          <h2 id="report-title"><canvas class="heading-icon" data-icon="list" width="19" height="19" aria-hidden="true"></canvas>Расчёт по строкам</h2>
+          <span class="badge" id="report-badge" hidden></span>
+        </div>
+        <div class="tools">
+          <button type="button" class="button" id="error-filter" aria-pressed="false" hidden>Только ошибки</button>
+          <button type="button" class="button primary" id="copy-data"><canvas data-icon="copy" width="15" height="15" aria-hidden="true"></canvas><span>Копировать данные</span></button>
+          <button type="button" class="button" id="export"><canvas data-icon="download" width="15" height="15" aria-hidden="true"></canvas>Скачать CSV</button>
+        </div>
+        <span class="screen-reader-only" id="copy-data-status" role="status"></span>
+      </div>
+      <div class="table-wrap" id="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">№</th>
+              <th scope="col" aria-label="Наименование оборудования, изделий и материалов">Наименование</th>
+              <th scope="col" class="report-section">Сечение</th>
+              <th scope="col" class="report-manufacturer">Завод-изготовитель</th>
+              <th scope="col" class="report-unit">Ед. изм.</th>
+              <th scope="col" class="report-quantity align-end">Кол-во</th>
+              <th scope="col" class="align-end">Площадь, м²</th>
+            </tr>
+          </thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>Вставьте спецификацию или введите первую строку.</div>
+      <div class="report-footer" id="report-footer" hidden>
+        <span>Нажмите номер строки, чтобы перейти к ней в исходных данных.</span>
+        <span id="ignored"></span>
+      </div>
+    </section>
+    <footer class="page-footer"><canvas data-icon="info" width="14" height="14" aria-hidden="true"></canvas>Фланцы добавляйте отдельной строкой. Швы и припуски считайте отдельно.</footer>
+  </main>
+
+  <dialog id="help">
+    <div class="dialog-heading"><h2>Как вводить спецификацию</h2><form method="dialog"><button class="button small">Закрыть</button></form></div>
+    <div class="dialog-body">
+      <p>Откройте файл Excel в формате XLSX или вставьте диапазон вместе с заголовками. Поддерживаются колонки «Наименование», «Сечение», «Ширина», «Высота», «Диаметр», «Длина», «Ед. изм.» и «Кол-во». Если единица количества указана в метрах, количество принимается за общий метраж. Для нескольких одинаковых деталей укажите количество в штуках.</p>
+      <p>Вводите по одной позиции на строку. По умолчанию сечения и размеры фасонки в миллиметрах, метраж прямых воздуховодов в метрах. Явно указанные единицы имеют приоритет. Дробные числа можно писать через запятую или точку, а количество — как <code>2 шт</code>.</p>
+      <ul>
+        <li><code>1000х400 10 м</code> или <code>Ø250 6 м</code></li>
+        <li><code>Отвод Ø250 90° R375 2 шт</code> — радиус по оси в мм.</li>
+        <li><code>Отвод 500х300 45° R400</code> — первый размер лежит в плоскости изгиба.</li>
+        <li><code>Переход 500х300 → Ø250 L300 мм</code> — для соосного перехода укажите оба сечения и осевую длину.</li>
+        <li><code>Утка 500х300 L600 S200</code> — длина по оси и смещение вдоль первого размера.</li>
+        <li><code>Утка Ø250 45° R375 L200</code> — два одинаковых отвода и прямая вставка между ними.</li>
+        <li><code>Тройник Ø315 L500 → Ø200 L150</code> — сечение и длина магистрали, затем сечение и длина ответвления.</li>
+        <li><code>Крестовина 600х300 L500 → 300х200 L150</code> — две одинаковые ветки напротив друг друга. Для разных веток добавьте параметры второй через <code>→</code>.</li>
+        <li><code>Врезка Ø200 L150</code> — патрубок на плоской стенке. Для седловой врезки добавьте диаметр магистрали первым, например <code>Врезка Ø315 → Ø200 L150</code>.</li>
+        <li><code>Заглушка 500х300 4 шт</code> — площадь плоской торцевой детали.</li>
+        <li><code>Фланец Ø280 → Ø250</code> — плоская рамка, указан наружный и внутренний размер.</li>
+        <li><code>Патрубок Ø200 L150</code> — также распознаются ниппели и муфты.</li>
+      </ul>
+      <details>
+        <summary>Формулы и допущения</summary>
+        <p>Прямой участок — периметр сечения × длина. Отвод — периметр сечения × длина дуги осевой линии. Переход — площадь боковых поверхностей соосной детали. Для перехода с прямоугольника на круг используется поверхность из плоских граней и конических участков.</p>
+        <p>В тройниках и крестовинах ветки идут под 90°. Их длина отсчитывается от наружной поверхности магистрали в центре врезки. В прямоугольной магистрали первый размер задаёт ширину стенки под врезку. Из площади магистрали вычитаются отверстия.</p>
+        <p>В Excel укажите тип в колонке «Наименование». Для фасонки можно добавить колонки «Угол», «Радиус, мм», «Смещение, мм», «Сечение ответвления», «Длина ответвления, мм», «Сечение 3» и «Длина 3, мм».</p>
+        <p>Итог суммируется до округления. Строки с ошибками отмечаются в таблице и исключаются из итога до исправления. В браузере сохраняется введённый текст, если доступно локальное хранилище.</p>
+      </details>
+    </div>
+  </dialog>
+
+  <dialog id="sheet-dialog">
+    <div class="dialog-heading"><h2>Выберите лист Excel</h2></div>
+    <form class="dialog-body sheet-choice" method="dialog">
+      <select id="sheet-select" aria-label="Лист Excel"></select>
+      <div class="sheet-actions">
+        <button class="button" value="cancel">Отмена</button>
+        <button class="button primary" value="import">Импортировать</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="copy-dialog">
+    <div class="dialog-heading"><h2>Данные для Excel</h2><form method="dialog"><button class="button small">Закрыть</button></form></div>
+    <div class="dialog-body">
+      <p>Нажмите Ctrl+C или ⌘C, затем вставьте данные в Excel.</p>
+      <textarea id="copy-text" class="clipboard-text" aria-label="Данные для Excel" rows="6" wrap="off" readonly></textarea>
+    </div>
+  </dialog>
+<script>
+"use strict";
+
+const geometry = (() => {
+  const NUMBER = String.raw`\d+(?:[.,]\d+)?(?:e[+-]?\d+)?`;
+  const MILLIMETRES = /^(?:мм|mm)$/u;
+  const CENTIMETRES = /^(?:см|cm)$/u;
+  const METRES = /^(?:м|m|м\s*п|п\s*м|пог\s*м|метр(?:а|ов|ы)?)$/u;
+  const PIECES = /^(?:шт(?:ук[аи]?)?|pcs)$/u;
+  const SIZE_UNIT = String.raw`(?:мм|mm|см|cm|м|m)(?![а-яa-z0-9²])`;
+  const LENGTH_UNIT = String.raw`(?:мм|mm|см|cm|м\.\s*п|пог\.?\s*м|п\.?\s*м|метр(?:а|ов|ы)?|м|m)(?![а-яa-z0-9²])`;
+  const ROUND_PREFIX = String.raw`(?:[ø⌀∅φф]|d[наn]?|ду|диаметр)\s*[:=]?\s*`;
+  const RECT_SECTION = new RegExp(`^(${NUMBER})\\s*(${SIZE_UNIT})?\\s*[×хx*]\\s*(${NUMBER})\\s*(${SIZE_UNIT})?`, "u");
+  const ROUND_SECTION = new RegExp(`^(${ROUND_PREFIX})?(${NUMBER})\\s*(${SIZE_UNIT})?`, "u");
+  const DUCT_SECTION_IN_DESCRIPTION = new RegExp(
+    `(?:^|[\\s,;(])(${RECT_SECTION.source.slice(1)}|${ROUND_PREFIX}${NUMBER})`, "gu"
+  );
+  const MEASURE = new RegExp(`^(${NUMBER})\\s*(${LENGTH_UNIT})?`, "u");
+  const COUNT = new RegExp(`(?:^|\\s|[×*])(${NUMBER})\\s*(?:шт(?:ук[аи]?)?|pcs)\\.?$`, "u");
+  const FLAT_NUMBER = new RegExp(`^${NUMBER}$`, "u");
+  const RADIUS_LABEL = /^(?:радиус(?:\s+по\s+оси)?|r|р)\s*[:=]?\s*/u;
+  const ANGLE_LABEL = /^(?:угол\s*[:=]?\s*)?/u;
+  const ANGLE = new RegExp(`^(${NUMBER})(?:\\s*(?:°|град(?:усов|уса)?\\.?))?`, "u");
+  const SECTION_DIVIDER = /^(?:[-–—]>?|=>|→|>|\/|на(?=\s))\s*/u;
+  const LEADING_NUMBER = /^(\d+)(?:[.)]\s+|\s+(?=[а-я]))/u;
+  const SHIFT_LABEL = /^(?:смещени[ея]|сдвиг|s|offset)\s*[:=]?\s*/u;
+  const TYPES = [
+    [/^воздуховод[а-я]*/u, "duct"],
+    [/^(?:отвод[а-я]*|колен[оа])/u, "elbow", "Отвод"],
+    [/^(?:переход[а-я]*|редукц[а-я]*)/u, "transition", "Переход"],
+    [/^заглушк[а-я]*/u, "cap", "Заглушка"],
+    [/^утк[а-я]*/u, "offset", "Утка"],
+    [/^тройник[а-я]*/u, "tee", "Тройник"],
+    [/^крестовин[а-я]*/u, "cross", "Крестовина"],
+    [/^врезк[а-я]*/u, "branch", "Врезка"],
+    [/^флан(?:ец|ц)[а-я]*/u, "flange", "Фланец"],
+    [/^патруб[а-я]*/u, "sleeve", "Патрубок"],
+    [/^ниппел[а-яь]*/u, "sleeve", "Ниппель"],
+    [/^муфт[а-я]*/u, "sleeve", "Муфта"]
+  ];
+
+  function normalize(text) {
+    return text.toLowerCase().replace(/ё/g, "е").replace(/\u00a0|\u202f/g, " ").trim();
+  }
+
+  function unitKey(unit) {
+    return normalize(unit).replaceAll(".", "").replace(/\s+/g, " ");
+  }
+
+  function positive(value, label) {
+    const number = Number(value.replace(",", "."));
+    if (!Number.isFinite(number) || number <= 0) throw new Error(`${label} — укажите положительное число.`);
+    return number;
+  }
+
+  function metres(value, unit, label) {
+    const length = positive(value, label);
+    const key = unitKey(unit);
+    if (MILLIMETRES.test(key)) return length / 1000;
+    if (CENTIMETRES.test(key)) return length / 100;
+    return length;
+  }
+
+  function trimSeparators(text) {
+    return text.replace(/^[\s,:=()\[\]]+/u, "");
+  }
+
+  function stripDescription(text) {
+    return text
+      .replace(/(?:^|\s)(?:из\s+)?(?:оцинкованн[а-я]*\s+стал[а-я]*|оцинкованн[а-я]*|оцинк\.|нержавеющ[а-я]*\s+стал[а-я]*|нерж\.)/gu, " ")
+      .replace(/(?:толщина|δ\s*=)\s*[:=]?\s*\d+(?:[.,]\d+)?\s*(?:мм|mm)?/gu, " ")
+      .replace(/\s+и\s+(?=(?:метраж|длин[ан]|\d))/gu, " ")
+      .trim();
+  }
+
+  function describe(text) {
+    const normalized = normalize(text);
+    const positionNumber = normalized.match(LEADING_NUMBER)?.[1];
+    let body = stripDescription(normalized).replace(LEADING_NUMBER, "");
+    const firstShape = body.match(/^(прямоугольн[а-я]*|кругл[а-я]*)\s+/u);
+    let explicitRound = firstShape?.[1].startsWith("кругл") ?? false;
+    if (firstShape) body = body.slice(firstShape[0].length);
+
+    const type = TYPES.find(([pattern]) => pattern.test(body));
+    const kind = type?.[1] ?? "duct";
+    if (type) body = trimSeparators(body.replace(type[0], "").replace(/^\s*\./u, ""));
+    const secondShape = body.match(/^(прямоугольн[а-я]*|кругл[а-я]*)\s*/u);
+    if (secondShape) {
+      explicitRound ||= secondShape[1].startsWith("кругл");
+      body = body.slice(secondShape[0].length);
+    }
+    body = trimSeparators(body.replace(/^(?:(?:сечени[ея]|седловая|центральный|соосный|симметричный)\s*[:=]?\s*)+/u, ""));
+
+    if (!type && !firstShape && !secondShape && body && !new RegExp(`^(?:\\d|${ROUND_PREFIX})`, "u").test(body)) {
+      throw new Error("Укажите поддерживаемый тип детали или начните строку с размера.");
+    }
+    const technical = kind === "duct" && Boolean(type) && /(?:гост|герметичност|толщин|плотн[а-я]*,)/u.test(normalized);
+    const section = technical ? Array.from(body.matchAll(DUCT_SECTION_IN_DESCRIPTION)).at(-1) : undefined;
+    if (section) body = body.slice(section.index + section[0].length - section[1].length);
+    return { kind, name: type?.[2], body, explicitRound, technical, positionNumber, hasNamedSection: Boolean(section) };
+  }
+
+  function readSection(text, allowBareRound = false) {
+    const body = trimSeparators(text);
+    const rect = body.match(RECT_SECTION);
+    if (rect) {
+      const a = metres(rect[1], rect[2] || rect[4] || "мм", "Ширина");
+      const b = metres(rect[3], rect[4] || rect[2] || "мм", "Высота");
+      return { a, b, perimeter: 2 * (a + b), rest: trimSeparators(body.slice(rect[0].length)) };
+    }
+
+    const round = body.match(ROUND_SECTION);
+    if (round && (round[1] || allowBareRound)) {
+      const d = metres(round[2], round[3] || "мм", "Диаметр");
+      return { d, perimeter: Math.PI * d, rest: trimSeparators(body.slice(round[0].length)) };
+    }
+    throw new Error("Укажите сечение, например 1000×400 или Ø250.");
+  }
+
+  function readMeasure(text, defaultUnit, label) {
+    const body = trimSeparators(text);
+    const match = body.match(MEASURE);
+    if (!match) throw new Error(`${label} — укажите значение и единицу измерения.`);
+    return {
+      value: metres(match[1], match[2] || defaultUnit, label),
+      rest: trimSeparators(body.slice(match[0].length))
+    };
+  }
+
+  function readLength(text, defaultUnit = "м", label = "Длина") {
+    return readMeasure(text.replace(/^(?:(?:общая\s+)?длин[ан]|метраж|[lл])\s*[:=]?\s*/u, ""), defaultUnit, label);
+  }
+
+  function readAngle(text) {
+    const body = text.replace(ANGLE_LABEL, "");
+    const match = body.match(ANGLE);
+    if (!match) throw new Error("Укажите угол отвода, например 90°.");
+    const value = positive(match[1], "Угол");
+    if (value > 180) throw new Error("Угол отвода должен быть до 180°.");
+    return { value, rest: trimSeparators(body.slice(match[0].length)) };
+  }
+
+  function readRadius(text) {
+    if (!RADIUS_LABEL.test(text)) throw new Error("Укажите радиус отвода по оси, например R375.");
+    return readMeasure(text.replace(RADIUS_LABEL, ""), "мм", "Радиус");
+  }
+
+  function requireEnd(text) {
+    if (!/^[\s.]*$/u.test(text)) throw new Error(`Уточните параметры после размера или длины (${text.slice(0, 35)}).`);
+  }
+
+  function pieceCount(text) {
+    const count = positive(text, "Количество");
+    if (!Number.isSafeInteger(count)) throw new Error("Количество в штуках должно быть целым.");
+    return count;
+  }
+
+  function readNextSection(text) {
+    if (!SECTION_DIVIDER.test(text)) {
+      throw new Error("Укажите второе сечение через стрелку → или дефис.");
+    }
+    return readSection(text.replace(SECTION_DIVIDER, ""), true);
+  }
+
+  function integrateQuarter(fn) {
+    const intervals = 128;
+    const step = Math.PI / (2 * intervals);
+    let integral = fn(0) + fn(Math.PI / 2);
+    for (let i = 1; i < intervals; i++) integral += (i % 2 ? 4 : 2) * fn(i * step);
+    return integral * step / 3;
+  }
+
+  function transitionArea(from, to, length) {
+    if (from.d && to.d) {
+      return Math.PI * (from.d + to.d) / 2 * Math.hypot(length, (from.d - to.d) / 2);
+    }
+    if (!from.d && !to.d) {
+      return (from.a + to.a) * Math.hypot(length, (from.b - to.b) / 2)
+        + (from.b + to.b) * Math.hypot(length, (from.a - to.a) / 2);
+    }
+
+    const rectangle = from.d ? to : from;
+    const radius = (from.d || to.d) / 2;
+    const x = rectangle.a / 2;
+    const y = rectangle.b / 2;
+    const flat = rectangle.a * Math.hypot(length, y - radius) + rectangle.b * Math.hypot(length, x - radius);
+    // Integrate the slant height of one conical quadrant using Simpson's rule.
+    const slope = integrateQuarter(angle => Math.hypot(length, x * Math.cos(angle) + y * Math.sin(angle) - radius));
+    return flat + 2 * radius * slope;
+  }
+
+  function faceArea(section) {
+    return section.d ? Math.PI * (section.d / 2) ** 2 : section.a * section.b;
+  }
+
+  function readBend(section, tail, columns) {
+    let angle;
+    let radius;
+    let end;
+    if (columns.angle && columns.radius) {
+      angle = readAngle(columns.angle).value;
+      radius = readRadius(`r${columns.radius}`).value;
+      end = tail;
+    } else if (RADIUS_LABEL.test(tail)) {
+      const radial = readRadius(tail);
+      const angular = readAngle(columns.angle || radial.rest);
+      angle = angular.value;
+      radius = columns.radius ? readRadius(`r${columns.radius}`).value : radial.value;
+      end = columns.angle ? radial.rest : angular.rest;
+    } else {
+      const angular = readAngle(tail || columns.angle || "");
+      const radial = readRadius(columns.radius ? `r${columns.radius}` : angular.rest);
+      angle = columns.angle ? readAngle(columns.angle).value : angular.value;
+      radius = radial.value;
+      end = columns.radius ? angular.rest : radial.rest;
+    }
+    if (radius < (section.d ?? section.a) / 2) throw new Error("Радиус по оси должен быть не меньше половины диаметра или первого размера.");
+    return { angle, radius, end, arc: radius * angle * Math.PI / 180 };
+  }
+
+  function readOffset(section, tail, columns) {
+    const shape = tail.replace(/^2\s*[×хx*]\s*/u, "");
+    if (columns.angle || columns.radius || RADIUS_LABEL.test(shape) || /^\d+(?:[.,]\d+)?\s*°/u.test(shape)) {
+      const bend = readBend(section, shape, columns);
+      const straight = readLength(columns.length || bend.end, "мм");
+      return { ...bend, length: straight.value, area: section.perimeter * (2 * bend.arc + straight.value), end: straight.rest };
+    }
+
+    const axial = readLength(columns.length || tail, "мм");
+    const displacement = columns.shift || (columns.length ? tail : axial.rest);
+    if (!displacement) throw new Error("Укажите смещение утки, например S200 мм.");
+    const shift = readMeasure(displacement.replace(SHIFT_LABEL, ""), "мм", "Смещение");
+    const length = axial.value;
+    const area = section.d
+      ? 2 * section.d * integrateQuarter(angle => Math.hypot(length, shift.value * Math.cos(angle)))
+      : 2 * (section.a * length + section.b * Math.hypot(length, shift.value));
+    return { length, shift: shift.value, area, end: shift.rest };
+  }
+
+  function branchContact(main, branch) {
+    const span = branch.d ?? branch.a;
+    const faceWidth = main.d ?? main.a;
+    if (span > faceWidth) throw new Error("Ответвление шире магистрали. Проверьте сечения и ориентацию размеров.");
+    if (!main.d) return { opening: faceArea(branch), extra: 0 };
+
+    const r = main.d / 2;
+    if (branch.d) {
+      const b = branch.d / 2;
+      const ratio = b / r;
+      // Integrate the opening on the unrolled main duct and the saddle on the branch.
+      const height = angle => Math.hypot(Math.cos(angle), Math.sin(angle) * Math.sqrt(1 - ratio ** 2));
+      const opening = 4 * b ** 2 * integrateQuarter(angle => Math.cos(angle) ** 2 / height(angle));
+      const extra = 4 * b * r * integrateQuarter(angle => 1 - height(angle));
+      return { opening, extra };
+    }
+
+    const half = span / 2;
+    const angle = Math.asin(half / r);
+    const crown = r * Math.cos(angle);
+    const depth = r - crown;
+    const opening = 2 * r * angle * branch.b;
+    const integral = 2 * r * half - half * crown - r ** 2 * angle;
+    return { opening, extra: 2 * (branch.b * depth + integral) };
+  }
+
+  function readJunction(section, tail, columns, opposite) {
+    const sizesTogether = SECTION_DIVIDER.test(tail);
+    const branch = sizesTogether ? readNextSection(tail) : null;
+    const trunk = readLength(columns.length || (branch ? branch.rest : tail), "мм", "Длина магистрали");
+    const first = branch ?? readNextSection(columns.length ? tail : trunk.rest);
+    const remainder = sizesTogether && !columns.length ? trunk.rest : first.rest;
+    const branchLength = readLength(columns.branchLength || remainder, "мм", "Длина ответвления");
+    let end = columns.branchLength ? remainder : branchLength.rest;
+    const branches = [{ section: first, length: branchLength.value }];
+    if (opposite && (SECTION_DIVIDER.test(end) || columns.thirdSection)) {
+      const second = columns.thirdSection ? readSection(columns.thirdSection, true) : readNextSection(end);
+      const secondLength = readLength(columns.thirdLength || second.rest, "мм", "Длина второй ветки");
+      branches.push({ section: second, length: secondLength.value });
+      end = secondLength.rest;
+    } else if (opposite) {
+      branches.push(branches[0]);
+    }
+
+    let area = section.perimeter * trunk.value;
+    for (const { section: opening, length } of branches) {
+      if ((opening.d ?? opening.b) > trunk.value) throw new Error("Длина магистрали меньше размера отверстия ответвления.");
+      const contact = branchContact(section, opening);
+      area += opening.perimeter * length + contact.extra - contact.opening;
+    }
+    return { length: trunk.value, branches, area, end };
+  }
+
+  function readBranch(section, tail, columns) {
+    const branch = SECTION_DIVIDER.test(tail) ? readNextSection(tail) : null;
+    const length = readLength(columns.length || (branch ? branch.rest : tail), "мм");
+    const contact = branch ? branchContact(section, branch) : { extra: 0 };
+    return {
+      otherSection: branch,
+      length: length.value,
+      area: (branch ?? section).perimeter * length.value + contact.extra,
+      end: length.rest
+    };
+  }
+
+  function getTail(section, body, kind, fromColumns, allowBareRound) {
+    if (!fromColumns || section.rest || !body) return section.rest;
+    const looksLikeAngle = /^(?:угол|[\d.,]+\s*(?:°|град|r|р(?:адиус)?(?:\s|\d)|$))/u.test(body);
+    if ((kind === "elbow" || kind === "offset") && looksLikeAngle) return body;
+    try {
+      return readSection(body, allowBareRound).rest;
+    } catch {
+      return kind === "elbow" || kind === "offset" ? body : "";
+    }
+  }
+
+  function calculate(kind, section, tail, columns) {
+    switch (kind) {
+      case "duct":
+      case "sleeve": {
+        const { value: length, rest: end } = readLength(columns.length || tail, kind === "duct" ? "м" : "мм");
+        return { area: section.perimeter * length, length, end };
+      }
+      case "elbow": {
+        const bend = readBend(section, columns.angle && columns.radius ? "" : tail, columns);
+        return { ...bend, area: section.perimeter * bend.arc };
+      }
+      case "offset":
+        return readOffset(section, tail, columns);
+      case "tee":
+      case "cross":
+        return readJunction(section, tail, columns, kind === "cross");
+      case "branch":
+        return readBranch(section, tail, columns);
+      case "transition": {
+        const otherSection = readNextSection(tail);
+        const length = readLength(columns.length || otherSection.rest, "мм");
+        return { area: transitionArea(section, otherSection, length.value), otherSection, length: length.value, end: length.rest };
+      }
+      case "flange": {
+        const inner = readNextSection(tail);
+        const fits = section.d && inner.d ? inner.d < section.d
+          : section.a > inner.a && section.b > inner.b;
+        if (!fits) throw new Error("Укажите наружное и меньшее внутреннее сечение фланца одинаковой формы.");
+        return { area: faceArea(section) - faceArea(inner), otherSection: inner, end: inner.rest };
+      }
+      default:
+        return { area: faceArea(section), end: tail };
+    }
+  }
+
+  function parseEntry(description, columns = {}) {
+    const { kind } = description;
+    const countMatch = description.body.match(COUNT);
+    const body = countMatch ? description.body.slice(0, countMatch.index).trim() : description.body;
+    const quantity = columns.count ?? (countMatch ? pieceCount(countMatch[1]) : 1);
+    const allowBareRound = description.explicitRound || kind !== "duct" || columns.round;
+    const section = readSection(columns.section || body, allowBareRound);
+    let tail = getTail(section, body, kind, Boolean(columns.section), allowBareRound);
+    if (columns.otherSection && !SECTION_DIVIDER.test(tail)) tail = `→ ${columns.otherSection} ${tail}`;
+    const { end, area, ...parameters } = calculate(kind, section, tail, columns);
+    requireEnd(end);
+    const totalArea = area * quantity;
+    if (!Number.isFinite(totalArea) || totalArea <= 0) throw new Error("Проверьте диапазон размеров и количества.");
+    const name = description.name ?? (section.d ? "Круглый воздуховод" : "Прямоугольный воздуховод");
+    const icon = kind === "duct" || kind === "sleeve" ? (section.d ? "round" : "duct") : kind;
+    return { kind, name, icon, section, quantity, ...parameters, area: totalArea };
+  }
+
+  return {
+    NUMBER, FLAT_NUMBER, ROUND_PREFIX, RECT_SECTION, ROUND_SECTION,
+    MILLIMETRES, CENTIMETRES, METRES, PIECES,
+    RADIUS_LABEL, normalize, unitKey, pieceCount, describe, parseEntry
+  };
+})();
+
+const { readSpecification } = (() => {
+  const {
+    NUMBER, FLAT_NUMBER, ROUND_PREFIX, RECT_SECTION, ROUND_SECTION,
+    MILLIMETRES, CENTIMETRES, METRES, PIECES,
+    RADIUS_LABEL, normalize, unitKey, pieceCount, describe, parseEntry
+  } = geometry;
+
+  function splitDelimited(text, delimiter) {
+    const parts = [];
+    let quoted = false;
+    let cell = "";
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      if (char === '"' && (quoted || !cell.trim())) {
+        if (quoted && text[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else {
+          quoted = !quoted;
+        }
+      } else if (char === delimiter && !quoted) {
+        parts.push(cell.trim());
+        cell = "";
+      } else {
+        cell += char;
+      }
+    }
+    parts.push(cell.trim());
+    return parts;
+  }
+
+  function splitRecords(text) {
+    const records = [];
+    let start = 0;
+    let line = 1;
+    let firstLine = line;
+    let quoted = false;
+    for (let index = 0; index < text.length; index++) {
+      const char = text[index];
+      if (char === '"') {
+        if (quoted && text[index + 1] === '"') {
+          index++;
+        } else if (quoted || ((index === start || /[\t;,|]/.test(text[index - 1])) && text.indexOf('"', index + 1) !== -1)) {
+          quoted = !quoted;
+        }
+      }
+      if (char === "\n") {
+        if (!quoted) {
+          records.push({ raw: text.slice(start, index), index: start, number: firstLine });
+          start = index + 1;
+          firstLine = line + 1;
+        }
+        line++;
+      }
+    }
+    records.push({ raw: text.slice(start), index: start, number: firstLine });
+    return { records, lineCount: line };
+  }
+
+  function getHeader(cell) {
+    const text = normalize(cell).replace(/^"|"$/g, "").replace(/<br\s*\/?>/gu, " ").trim();
+    if (/^(?:№(?:\s*п\s*\/\s*п)?|номер(?:\s+позиции)?|поз\.?)$/u.test(text)) return "number";
+    if (/^(?:наименован|описание|название|изделие|деталь|элемент|тип элемента)/u.test(text)) return "name";
+    if (/^(?:завод(?:\s*[-–—]?\s*изготовител[а-яь]*)?|изготовител[а-яь]*|производител[а-яь]*)$/u.test(text)) return "manufacturer";
+    if (/^(?:ед\.?\s*(?:изм|\b)|единиц)/u.test(text) || text === "ед." || text === "ед") return "unit";
+    if (/^(?:количеств|кол\s*[-–.]?\s*(?:во|ич)|кол\.|qty)/u.test(text)) return "count";
+    if (/^(?:(?:общая|суммарная)\s+длина|длина\s+общая|общий\s+метраж)/u.test(text)) return "totalLength";
+    if (/^(?:длина\s+(?:(?:ответвления|ветки|врезки)\s+2|3)|l3)(?:$|[\s,(])/u.test(text)) return "thirdLength";
+    if (/^(?:длина\s+(?:ответвления|ветки|врезки|2)|l2)(?:$|[\s,(])/u.test(text)) return "branchLength";
+    if (/^(?:(?:осев[а-я]+\s+)?длин[ан]|метраж|погонн[а-я]*\s+метр|l(?:$|[\s,(]))/u.test(text)) return "length";
+    if (/^(?:(?:сечение|размер)\s*(?:№\s*)?3|(?:сечение\s+)?(?:ответвление|ответвления|ветки)\s+2)(?:$|[\s,(])/u.test(text)) return "thirdSection";
+    if (/^(?:сечение|размер)\s*(?:№\s*)?2(?:$|[\s,(])|^(?:выходное сечение|сечение (?:выхода|ответвления|ветки|врезки)|ответвление|внутреннее сечение)/u.test(text)) return "otherSection";
+    if (/^(?:сечение|размер|типоразмер|входное сечение|наружное сечение)/u.test(text)) return "section";
+    if (/^(?:ширин[аы]|[aw](?:$|[\s,(]))/u.test(text)) return "width";
+    if (/^(?:высот[аы]|[bh](?:$|[\s,(]))/u.test(text)) return "height";
+    if (/^(?:диаметр|[ø⌀d](?:$|[\s,(])|dn(?:$|[\s,(]))/u.test(text)) return "diameter";
+    if (/^(?:радиус|[rр](?:$|[\s,(]))/u.test(text)) return "radius";
+    if (/^(?:угол|°)(?:$|[\s,(])/u.test(text)) return "angle";
+    if (/^(?:смещение|сдвиг|s(?:$|[\s,(]))/u.test(text)) return "shift";
+    return "";
+  }
+
+  function headerUnit(text) {
+    const parts = normalize(text).split(/[\s()[\],/]+/u).filter(Boolean);
+    return parts.reverse().find(word => {
+      const unit = unitKey(word);
+      return MILLIMETRES.test(unit) || CENTIMETRES.test(unit) || METRES.test(unit) || PIECES.test(unit);
+    });
+  }
+
+  function headerFor(raw) {
+    for (const delimiter of ["\t", ";", "|", ","]) {
+      if (!raw.includes(delimiter)) continue;
+      const cells = splitDelimited(raw, delimiter);
+      const fields = {};
+      cells.forEach((cell, index) => {
+        const label = getHeader(cell);
+        if (label && !fields[label]) fields[label] = { index, unit: headerUnit(cell) };
+      });
+      const defined = Object.keys(fields);
+      if (defined.length >= 2 && (fields.name || fields.section || fields.width || fields.diameter)) {
+        return { delimiter, fields };
+      }
+    }
+    return null;
+  }
+
+  function measureCell(value, unit) {
+    return unit && FLAT_NUMBER.test(normalize(value)) ? `${value} ${unit}` : value;
+  }
+
+  function sectionCell(value, unit) {
+    if (value && unit) {
+      const text = normalize(value);
+      const rect = text.match(RECT_SECTION);
+      const round = text.match(ROUND_SECTION);
+      if ((rect && !rect[2] && !rect[4] && rect[0].length === text.length) ||
+          (round && !round[3] && round[0].length === text.length)) {
+        return `${value} ${unit}`;
+      }
+    }
+    return value;
+  }
+
+  function quantityCell(value, unitHint) {
+    const number = normalize(value).match(new RegExp(`^(${NUMBER})\\s*(.*)$`, "u"));
+    if (!number) throw new Error("Количество — укажите число.");
+    const unit = unitKey(number[2] || unitHint || "");
+    if (METRES.test(unit) || CENTIMETRES.test(unit) || MILLIMETRES.test(unit)) {
+      return { length: `${number[1]} ${unit}` };
+    }
+    if (unit && !PIECES.test(unit)) throw new Error("Укажите единицу количества в метрах или штуках.");
+    return { count: pieceCount(number[1]), bare: !unit };
+  }
+
+  function parseTableEntry(cells, headers) {
+    const field = name => cells[headers[name]?.index]?.trim() ?? "";
+    const measured = name => measureCell(field(name), headers[name]?.unit);
+    const title = field("name") || (field("otherSection") ? "переход" : "");
+    const description = describe(title);
+    const { kind } = description;
+    const countValue = field("count");
+    const countUnit = field("unit") || headers.count?.unit;
+    const amount = countValue ? quantityCell(countValue, countUnit) : {};
+    const totalLength = measured("totalLength");
+    const length = totalLength || (kind === "duct" ? amount.length : "") || measured("length");
+    if (amount.length && kind !== "duct") throw new Error("Для фасонной детали укажите количество в штуках.");
+
+    let section = sectionCell(field("section"), headers.section?.unit);
+    const diameter = measured("diameter");
+    if (!section && diameter) {
+      section = new RegExp(`^${ROUND_PREFIX}`, "u").test(normalize(diameter)) ? diameter : `Ø${diameter}`;
+    }
+    if (!section && (field("width") || field("height"))) {
+      if (!field("width") || !field("height")) throw new Error("Заполните ширину и высоту сечения.");
+      section = `${measured("width")}×${measured("height")}`;
+    }
+    if (amount.bare && kind === "duct" && !length && !description.body.match(/\d\s*(?:мм|см|м|m)(?![а-яa-z0-9²])\s*$/u)) {
+      throw new Error("Укажите длину или единицу количества «м».");
+    }
+    const item = parseEntry(description, {
+      section: normalize(section),
+      length: normalize(length),
+      count: kind === "duct" && (totalLength || amount.length) ? 1 : amount.count,
+      round: Boolean(diameter),
+      angle: normalize(field("angle")).replace(/\s*°$/u, ""),
+      radius: normalize(measured("radius")).replace(RADIUS_LABEL, ""),
+      shift: normalize(measured("shift")),
+      otherSection: normalize(sectionCell(field("otherSection"), headers.otherSection?.unit)),
+      branchLength: normalize(measured("branchLength")),
+      thirdSection: normalize(sectionCell(field("thirdSection"), headers.thirdSection?.unit)),
+      thirdLength: normalize(measured("thirdLength"))
+    });
+    if (description.technical) {
+      item.sourceName = title;
+      item.hasSourceSection = description.hasNamedSection;
+    }
+    item.positionNumber = field("number") || description.positionNumber;
+    item.manufacturer = field("manufacturer");
+    return item;
+  }
+
+  function cellsWithoutHeader(raw) {
+    const delimiter = ["\t", ";", "|"].find(char => raw.includes(char));
+    if (delimiter) return splitDelimited(raw, delimiter);
+    if (raw.includes('",') || raw.includes(',"')) return splitDelimited(raw, ",");
+    if (raw.trim().startsWith('"')) return splitDelimited(raw.trim(), "\t");
+    return [raw.trim()];
+  }
+
+  function plainTableEntry(cells) {
+    const parts = cells.filter(Boolean);
+    let positionNumber;
+    if (parts.length > 1 && /^\d+[.)]?$/u.test(parts[0]) &&
+        /^(?:воздуховод|отвод|колено|переход|заглушка|утка|тройник|крестовина|врезка|фланец|патрубок|ниппель|муфта|кругл|прямоугол|\d+\s*[xх×*]|[ø⌀∅φф])/u.test(normalize(parts[1]))) {
+      positionNumber = parts.shift().replace(/[.)]$/u, "");
+    }
+    for (let i = 0; i < parts.length - 1; i++) {
+      const unit = unitKey(parts[i]);
+      if ((METRES.test(unit) || PIECES.test(unit)) && FLAT_NUMBER.test(parts[i + 1])) {
+        [parts[i], parts[i + 1]] = [parts[i + 1], parts[i]];
+        i++;
+      }
+    }
+    const description = describe(parts.join(" "));
+    const item = parseEntry(description);
+    if (description.technical) {
+      item.sourceName = description.positionNumber ? parts[0].replace(/^\d+[.)]?\s+/u, "") : parts[0];
+      item.hasSourceSection = description.hasNamedSection;
+    }
+    item.positionNumber = positionNumber || description.positionNumber;
+    return item;
+  }
+
+  function readSpecification(text) {
+    const { records, lineCount } = splitRecords(text);
+    const rows = [];
+    let ignored = 0;
+    let layout = null;
+    let sum = 0;
+    let ductLength = 0;
+    let valid = 0;
+
+    for (const record of records) {
+      const raw = record.raw.replace(/\\[ \t]*$/u, "");
+      if (!raw.trim() || /^\s*\|(?:\s*:?-+:?\s*\|)+\s*$/u.test(raw)) continue;
+      const header = headerFor(raw);
+      if (header) {
+        layout = header;
+        ignored++;
+        continue;
+      }
+
+      const compatible = layout && raw.includes(layout.delimiter);
+      const cells = compatible ? splitDelimited(raw, layout.delimiter) : cellsWithoutHeader(raw);
+      const title = cells[layout?.fields.name?.index] || cells.find(Boolean) || "";
+      const summary = normalize(title);
+      if (/^(?:итого|всего|сумма|подытог|итог|total)(?:$|[\s:,])/u.test(summary) ||
+          (cells.filter(Boolean).length === 1 && /^(?:система|спецификация)\s/u.test(summary) && !/[×хx*]\s*\d/u.test(summary))) {
+        ignored++;
+        continue;
+      }
+
+      try {
+        const item = compatible ? parseTableEntry(cells, layout.fields) : plainTableEntry(cells);
+        if (!Number.isFinite(sum + item.area)) throw new Error("Суммарная площадь вышла за допустимый диапазон.");
+        sum += item.area;
+        if (item.kind === "duct") ductLength += item.length * item.quantity;
+        valid++;
+        rows.push({ ...record, item, positionNumber: item.positionNumber || valid });
+      } catch (error) {
+        rows.push({ ...record, error: error.message });
+      }
+    }
+
+    return { rows, sum, ductLength, valid, ignored, lineCount };
+  }
+
+
+  return { readSpecification };
+})();
+
+const { openWorkbook } = (() => {
+  async function openZip(file) {
+    const bytes = await file.arrayBuffer();
+    const data = new DataView(bytes);
+    let end = bytes.byteLength - 22;
+    const minimum = Math.max(0, end - 65535);
+    while (end >= minimum && (data.getUint32(end, true) !== 0x06054b50 ||
+            end + 22 + data.getUint16(end + 20, true) !== bytes.byteLength)) end--;
+    if (end < minimum) throw new Error("Не удалось прочитать файл. Выберите книгу Excel .xlsx.");
+
+    const count = data.getUint16(end + 10, true);
+    let offset = data.getUint32(end + 16, true);
+    const entries = new Map();
+    const decoder = new TextDecoder();
+    for (let i = 0; i < count; i++) {
+      if (offset + 46 > end || data.getUint32(offset, true) !== 0x02014b50) {
+        throw new Error("Не удалось прочитать содержимое книги Excel.");
+      }
+      const length = data.getUint16(offset + 28, true);
+      const extraLength = data.getUint16(offset + 30, true);
+      const commentLength = data.getUint16(offset + 32, true);
+      const name = decoder.decode(new Uint8Array(bytes, offset + 46, length));
+      entries.set(name, {
+        offset: data.getUint32(offset + 42, true),
+        size: data.getUint32(offset + 24, true),
+        packedSize: data.getUint32(offset + 20, true),
+        method: data.getUint16(offset + 10, true)
+      });
+      offset += 46 + length + extraLength + commentLength;
+    }
+
+    async function read(name) {
+      const entry = entries.get(name);
+      if (!entry || entry.offset + 30 > end || data.getUint32(entry.offset, true) !== 0x04034b50) {
+        throw new Error("В книге не найдены данные листа.");
+      }
+      if (entry.size > 64 * 1024 * 1024) throw new Error("Лист слишком большой. Откройте часть через копирование из Excel.");
+      const start = entry.offset + 30 + data.getUint16(entry.offset + 26, true) + data.getUint16(entry.offset + 28, true);
+      const packed = new Uint8Array(bytes, start, entry.packedSize);
+      if (entry.method === 0) return decoder.decode(packed);
+      if (entry.method !== 8) throw new Error("Используйте обычный файл Excel в формате .xlsx.");
+
+      const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      const reader = stream.getReader();
+      const decoded = [];
+      let size = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > entry.size) {
+          await reader.cancel();
+          throw new Error("Не удалось распаковать лист Excel.");
+        }
+        decoded.push(decoder.decode(value, { stream: true }));
+      }
+      return decoded.join("") + decoder.decode();
+    }
+    return { entries, read };
+  }
+
+  function xmlChildren(element, name) {
+    return Array.from(element?.getElementsByTagNameNS("*", name) ?? []);
+  }
+
+  async function openWorkbook(file) {
+    if (!/\.xlsx$/i.test(file.name)) throw new Error("Выберите файл Excel с расширением .xlsx.");
+    if (file.size > 30 * 1024 * 1024) throw new Error("Файл больше 30 МБ. Вставьте нужный диапазон из Excel.");
+    const zip = await openZip(file);
+    const parser = new DOMParser();
+    async function readXml(path) {
+      const document = parser.parseFromString(await zip.read(path), "application/xml");
+      if (document.querySelector("parsererror")) throw new Error("Не удалось прочитать структуру книги Excel.");
+      return document;
+    }
+
+    const workbook = await readXml("xl/workbook.xml");
+    const relations = await readXml("xl/_rels/workbook.xml.rels");
+    const targets = new Map(xmlChildren(relations, "Relationship")
+      .filter(relation => relation.getAttribute("TargetMode") !== "External" && relation.getAttribute("Type")?.endsWith("/worksheet"))
+      .map(relation => {
+        const path = new URL(relation.getAttribute("Target"), "https://workbook.local/xl/workbook.xml").pathname.slice(1);
+        return [relation.getAttribute("Id"), decodeURIComponent(path)];
+      }));
+    const sheets = xmlChildren(workbook, "sheet").flatMap(sheet => {
+      const relationship = Array.from(sheet.attributes).find(attribute => attribute.localName === "id");
+      const path = targets.get(relationship?.value);
+      const state = sheet.getAttribute("state");
+      return path && state !== "hidden" && state !== "veryHidden" ? [{ name: sheet.getAttribute("name"), path }] : [];
+    });
+    if (!sheets.length) throw new Error("В книге нет видимых листов с данными.");
+
+    function richText(element) {
+      return Array.from(element?.children ?? []).map(child => {
+        if (child.localName === "t") return child.textContent;
+        if (child.localName === "r") return xmlChildren(child, "t").map(text => text.textContent).join("");
+        return "";
+      }).join("");
+    }
+
+    async function readSheet(path) {
+      const sheet = await readXml(path);
+      const strings = zip.entries.has("xl/sharedStrings.xml")
+        ? xmlChildren(await readXml("xl/sharedStrings.xml"), "si").map(richText)
+        : [];
+      const rows = [];
+      for (const row of xmlChildren(sheet, "row")) {
+        const cells = [];
+        for (const cell of xmlChildren(row, "c")) {
+          const type = cell.getAttribute("t");
+          const value = xmlChildren(cell, "v")[0]?.textContent ?? "";
+          const text = type === "s" ? strings[Number(value)] ?? ""
+            : (type === "inlineStr" ? richText(xmlChildren(cell, "is")[0]) : value);
+          if (!text) continue;
+          const reference = cell.getAttribute("r")?.match(/^[A-Z]+/u)?.[0];
+          const column = reference ? Array.from(reference).reduce((n, char) => n * 26 + char.charCodeAt(0) - 64, 0) - 1
+            : cells.length;
+          if (column < 0 || column >= 16384) throw new Error("В книге встретился некорректный адрес ячейки.");
+          cells[column] = /[\t\n\r"]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+        }
+        if (cells.length) rows.push(cells.join("\t"));
+      }
+      return rows.join("\n");
+    }
+    return { sheets, readSheet };
+  }
+
+
+  return { openWorkbook };
+})();
+
+const { decimal, areaText, detailText, reportFields, specificationName, drawIcon, drawBlueprint } = (() => {
+  const decimal = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3 });
+  const dimensionDecimal = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3, useGrouping: false });
+  const areaDecimal = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const smallAreaDecimal = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 8 });
+
+  function areaText(value) {
+    if (value > 0 && value < 0.00000001) return value.toExponential(2).replace(".", ",");
+    return (value > 0 && value < 0.01 ? smallAreaDecimal : areaDecimal).format(value);
+  }
+
+  function sectionText(section) {
+    return section.d
+      ? `Ø${dimensionDecimal.format(section.d * 1000)}`
+      : `${dimensionDecimal.format(section.a * 1000)}×${dimensionDecimal.format(section.b * 1000)}`;
+  }
+
+  function reportFields(item) {
+    const sizes = item.branches
+      ? item.branches.map(part => sectionText(part.section)).join(" + ")
+      : (item.otherSection ? sectionText(item.otherSection) : "");
+    const duct = item.kind === "duct";
+    return {
+      position: item.sourceName || item.name,
+      section: sectionText(item.section) + (sizes ? ` → ${sizes}` : ""),
+      unit: duct ? "м" : "шт",
+      quantity: duct ? item.length * item.quantity : item.quantity
+    };
+  }
+
+  function detailText(item) {
+    const section = sectionText(item.section);
+    const length = item.length === undefined ? "" : `L${dimensionDecimal.format(item.length * 1000)}`;
+    const second = item.otherSection ? ` → ${sectionText(item.otherSection)}` : "";
+    const bend = item.angle ? `${decimal.format(item.angle)}° · R${dimensionDecimal.format(item.radius * 1000)}` : "";
+    switch (item.kind) {
+      case "duct": return `${section} мм · ${decimal.format(item.length)} м`;
+      case "elbow": return `${section} мм · ${bend} мм`;
+      case "offset": return `${section} мм · ${length} · ${bend ? `2 × ${bend}` : `S${dimensionDecimal.format(item.shift * 1000)}`} мм`;
+      case "transition":
+      case "branch":
+      case "sleeve": return `${section}${second} мм · ${length} мм`;
+      case "flange": return `${section}${second} мм`;
+      case "tee":
+      case "cross":
+        return `${section} ${length} → ${item.branches.map(part =>
+          `${sectionText(part.section)} L${dimensionDecimal.format(part.length * 1000)}`).join(" + ")} мм`;
+      default: return `${section} мм`;
+    }
+  }
+
+  function specificationName(item) {
+    if (item.sourceName && item.hasSourceSection) return item.sourceName;
+
+    const name = item.sourceName || item.name;
+    const section = sectionText(item.section);
+    if (item.kind === "duct" || item.kind === "cap") return `${name} ${section}`;
+
+    if (item.kind === "tee" || item.kind === "cross") {
+      const branches = item.branches.map(part =>
+        `${sectionText(part.section)} L${dimensionDecimal.format(part.length * 1000)}`);
+      return `${name} ${section} L${dimensionDecimal.format(item.length * 1000)} → ${branches.join(" → ")}`;
+    }
+
+    if (item.kind === "offset" && item.angle) {
+      const bend = `${decimal.format(item.angle)}° R${dimensionDecimal.format(item.radius * 1000)}`;
+      return `${name} ${section} ${bend} L${dimensionDecimal.format(item.length * 1000)}`;
+    }
+
+    return `${name} ${detailText(item).replaceAll(" · ", " ")}`;
+  }
+
+  const ICONS = {
+    brand: [[["M", 3, 10], ["L", 13, 10], ["L", 21, 4], ["L", 11, 4], ["Z"]],
+            [["M", 13, 10], ["L", 13, 20], ["L", 21, 14], ["L", 21, 4]],
+            [["R", 3, 10, 10, 10]]],
+    help: [[["A", 12, 12, 9.5]], [["M", 9.2, 9], ["Q", 9.4, 6.7, 12, 6.7], ["Q", 14.6, 6.7, 14.6, 9], ["Q", 14.6, 10.4, 13, 11.4], ["Q", 12, 12, 12, 13.2]], [["M", 12, 17], ["L", 12, 17.1]]],
+    input: [[["R", 4, 3, 16, 18]], [["M", 8, 8], ["L", 16, 8]], [["M", 8, 12], ["L", 16, 12]], [["M", 8, 16], ["L", 13, 16]]],
+    paste: [[["M", 8, 5], ["L", 4, 5], ["L", 4, 21], ["L", 20, 21], ["L", 20, 5], ["L", 16, 5]], [["R", 8, 3, 8, 5]], [["M", 8, 12], ["L", 16, 12]], [["M", 8, 16], ["L", 14, 16]]],
+    sheet: [[["R", 4, 3, 16, 18]], [["M", 4, 9], ["L", 20, 9]], [["M", 4, 15], ["L", 20, 15]], [["M", 12, 9], ["L", 12, 21]]],
+    duct: [[["R", 3, 6, 18, 12]]],
+    round: [[["A", 12, 12, 8.5]], [["M", 6, 18], ["L", 18, 6]]],
+    elbow: [[["M", 3, 6], ["L", 10, 6], ["Q", 18, 6, 18, 14], ["L", 18, 21], ["L", 13, 21], ["L", 13, 14], ["Q", 13, 11, 10, 11], ["L", 3, 11], ["Z"]]],
+    transition: [[["M", 3, 5], ["L", 20, 9], ["L", 20, 15], ["L", 3, 19], ["Z"]], [["M", 6, 6], ["L", 6, 18]]],
+    cap: [[["R", 5, 5, 14, 14]], [["M", 8, 16], ["L", 16, 8]]],
+    offset: [[["M", 2, 14], ["L", 7, 14], ["L", 15, 5], ["L", 22, 5]], [["M", 2, 20], ["L", 10, 20], ["L", 18, 11], ["L", 22, 11]]],
+    tee: [[["M", 2, 9], ["L", 9, 9], ["L", 9, 3], ["L", 15, 3], ["L", 15, 9], ["L", 22, 9], ["L", 22, 16], ["L", 2, 16], ["Z"]]],
+    cross: [[["M", 2, 9], ["L", 9, 9], ["L", 9, 2], ["L", 15, 2], ["L", 15, 9], ["L", 22, 9], ["L", 22, 15], ["L", 15, 15], ["L", 15, 22], ["L", 9, 22], ["L", 9, 15], ["L", 2, 15], ["Z"]]],
+    branch: [[["M", 7, 15], ["L", 7, 5], ["L", 17, 5], ["L", 17, 15]], [["M", 3, 17], ["Q", 12, 12, 21, 17]]],
+    flange: [[["A", 12, 12, 9]], [["A", 12, 12, 5]]],
+    area: [[["R", 4, 4, 16, 16]], [["M", 8, 16], ["L", 16, 8]], [["M", 12.5, 8], ["L", 16, 8], ["L", 16, 11.5]], [["M", 8, 12.5], ["L", 8, 16], ["L", 11.5, 16]]],
+    list: [[["M", 4, 6], ["L", 6, 6]], [["M", 10, 6], ["L", 20, 6]], [["M", 4, 12], ["L", 6, 12]], [["M", 10, 12], ["L", 20, 12]], [["M", 4, 18], ["L", 6, 18]], [["M", 10, 18], ["L", 20, 18]]],
+    copy: [[["R", 8, 8, 12, 12]], [["M", 16, 8], ["L", 16, 4], ["L", 4, 4], ["L", 4, 16], ["L", 8, 16]]],
+    download: [[["M", 12, 3], ["L", 12, 15]], [["M", 7, 10], ["L", 12, 15], ["L", 17, 10]], [["M", 4, 16], ["L", 4, 21], ["L", 20, 21], ["L", 20, 16]]],
+    info: [[["A", 12, 12, 9.5]], [["M", 12, 7], ["L", 12, 7.1]], [["M", 12, 11], ["L", 12, 17]]],
+    warning: [[["M", 12, 3], ["L", 22, 21], ["L", 2, 21], ["Z"]], [["M", 12, 9], ["L", 12, 14]], [["M", 12, 17], ["L", 12, 17.1]]]
+  };
+
+  function drawIcon(canvas, color) {
+    const size = Number(canvas.getAttribute("width"));
+    const ratio = window.devicePixelRatio || 1;
+    canvas.style.width = `${size}px`;
+    canvas.style.height = `${size}px`;
+    canvas.width = Math.ceil(size * ratio);
+    canvas.height = Math.ceil(size * ratio);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.scale(canvas.width / 24, canvas.height / 24);
+    ctx.strokeStyle = color || getComputedStyle(canvas).color;
+    ctx.lineWidth = 1.65;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    for (const path of ICONS[canvas.dataset.icon]) {
+      ctx.beginPath();
+      for (const [command, ...args] of path) {
+        switch (command) {
+          case "M": ctx.moveTo(...args); break;
+          case "L": ctx.lineTo(...args); break;
+          case "Q": ctx.quadraticCurveTo(...args); break;
+          case "R": ctx.rect(...args); break;
+          case "A": ctx.arc(...args, 0, Math.PI * 2); break;
+          case "Z": ctx.closePath(); break;
+        }
+      }
+      ctx.stroke();
+    }
+  }
+
+  function drawBlueprint(canvas) {
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.ceil(320 * ratio);
+    canvas.height = Math.ceil(210 * ratio);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.scale(ratio, ratio);
+
+    function line(points, color, width = 1, dash = []) {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.stroke();
+    }
+
+    for (let x = 5; x < 320; x += 16) line([[x, 0], [x, 210]], "#57739848", .75);
+    for (let y = 5; y < 210; y += 16) line([[0, y], [320, y]], "#57739848", .75);
+
+    const edge = "#77a7e6cc";
+    const guide = "#6bd4c39f";
+    line([[155, 110], [245, 60], [290, 83], [200, 134], [155, 110], [155, 150], [200, 175], [200, 134]], edge, 1.5);
+    line([[200, 175], [290, 124], [290, 83]], edge, 1.5);
+    line([[155, 150], [245, 99], [290, 124]], "#77a7e67f", 1, [4, 4]);
+    line([[245, 60], [245, 99]], "#77a7e67f", 1, [4, 4]);
+    line([[146, 111], [146, 149]], guide);
+    line([[142, 113], [150, 109]], guide);
+    line([[142, 151], [150, 147]], guide);
+    line([[157, 163], [198, 187]], guide);
+    line([[157, 159], [157, 167]], guide);
+    line([[198, 183], [198, 191]], guide);
+    line([[206, 182], [291, 134]], guide);
+    line([[205, 178], [208, 186]], guide);
+    line([[290, 130], [293, 138]], guide);
+    ctx.fillStyle = guide;
+    ctx.font = "11px monospace";
+    ctx.fillText("B", 132, 134);
+    ctx.fillText("A", 174, 184);
+    ctx.fillText("L", 254, 168);
+  }
+
+
+  return { decimal, areaText, detailText, reportFields, specificationName, drawIcon, drawBlueprint };
+})();
+
+(() => {
+  const DEMO = "Воздуховод 1000×400 10 м\nВоздуховод Ø250 6 м\nОтвод Ø250 90° R375 2 шт";
+  const TEMPLATES = {
+    duct: "Воздуховод 1000×400 10 м",
+    round: "Воздуховод Ø250 6 м",
+    elbow: "Отвод Ø250 90° R375 2 шт",
+    transition: "Переход 500×300 → Ø250 L300 мм",
+    cap: "Заглушка 500×300 4 шт",
+    offset: "Утка 500×300 L600 S200",
+    tee: "Тройник Ø315 L500 → Ø200 L150",
+    cross: "Крестовина 600×300 L500 → 300×200 L150",
+    branch: "Врезка Ø200 L150"
+  };
+
+  const source = document.querySelector("#source");
+  const gutter = document.querySelector("#gutter");
+  const results = document.querySelector("#results");
+  const total = document.querySelector("#total");
+  const caption = document.querySelector("#total-caption");
+  const rowCount = document.querySelector("#total-rows");
+  const totalLength = document.querySelector("#total-length");
+  const copy = document.querySelector("#copy-total");
+  const copyData = document.querySelector("#copy-data");
+  const copyDataStatus = document.querySelector("#copy-data-status");
+  const copyDialog = document.querySelector("#copy-dialog");
+  const copyText = document.querySelector("#copy-text");
+  const exportButton = document.querySelector("#export");
+  const clear = document.querySelector("#clear");
+  const undo = document.querySelector("#undo");
+  const status = document.querySelector("#editor-status");
+  const badge = document.querySelector("#report-badge");
+  const filter = document.querySelector("#error-filter");
+  const tableWrap = document.querySelector("#table-wrap");
+  const empty = document.querySelector("#empty");
+  const reportFooter = document.querySelector("#report-footer");
+  const ignoredLines = document.querySelector("#ignored");
+  const help = document.querySelector("#help");
+  const openExcel = document.querySelector("#open-excel");
+  const excelFile = document.querySelector("#excel-file");
+  const sheetDialog = document.querySelector("#sheet-dialog");
+  const sheetSelect = document.querySelector("#sheet-select");
+  const STORAGE_KEY = "vozdukhomer.source.v1";
+
+  let saved = null;
+  try {
+    saved = localStorage.getItem(STORAGE_KEY);
+  } catch {}
+  let isDemo = saved === null;
+  let previous = null;
+  let specification;
+  let onlyErrors = false;
+  let renderFrame;
+  source.value = saved ?? DEMO;
+
+  function syncGutter() {
+    gutter.scrollTop = source.scrollTop;
+  }
+
+  function el(tag, className, value) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (value !== undefined) element.textContent = value;
+    return element;
+  }
+
+  function itemIcon(name, warn) {
+    const span = el("span", warn ? "item-icon warn" : "item-icon");
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 15;
+    canvas.dataset.icon = name;
+    canvas.setAttribute("aria-hidden", "true");
+    drawIcon(canvas, warn ? "#835112" : "#3d5eb1");
+    span.append(canvas);
+    return span;
+  }
+
+  function resultRow(row) {
+    const tr = el("tr", row.error ? "issue-row" : "");
+    const lineCell = el("td");
+    const lineNumber = el("button", "source-line", row.positionNumber || row.number);
+    lineNumber.type = "button";
+    lineNumber.dataset.index = row.index;
+    lineNumber.dataset.length = row.raw.length;
+    lineNumber.setAttribute("aria-label", `Перейти к строке ${row.number}`);
+    lineNumber.title = `Строка ${row.number} в исходных данных`;
+    lineCell.append(lineNumber);
+    tr.append(lineCell);
+
+    if (row.error) {
+      const cell = el("td", "issue");
+      const detail = el("div", "item");
+      detail.append(itemIcon("warning", true), el("span", "", row.error));
+      cell.colSpan = 6;
+      cell.append(detail, el("span", "issue-source", row.raw.trim()));
+      tr.append(cell);
+    } else {
+      const item = row.item;
+      const { position, section, unit, quantity } = reportFields(item);
+      const cell = el("td");
+      const label = el("div", "item");
+      const text = el("div", "", position);
+      const detail = detailText(item);
+      const mobile = unit === "м" ? `${section} мм · ${excelNumber(quantity)} м`
+        : `${detail} · ${quantity} шт`;
+      text.append(el("span", "mobile-detail", mobile));
+      label.append(itemIcon(item.icon, false), text);
+      cell.append(label);
+      const dimensions = el("td", "dimensions report-section", section);
+      dimensions.title = detail;
+      tr.append(cell, dimensions, el("td", "report-manufacturer", item.manufacturer),
+        el("td", "metric report-unit", unit),
+        el("td", "metric report-quantity align-end", excelNumber(quantity)),
+        el("td", "metric align-end row-area", areaText(item.area)));
+    }
+    return tr;
+  }
+
+  function plural(number, words) {
+    const tens = number % 100;
+    const last = number % 10;
+    if (tens >= 11 && tens <= 14) return words[2];
+    return words[last === 1 ? 0 : (last >= 2 && last <= 4 ? 1 : 2)];
+  }
+
+  function render() {
+    if (renderFrame !== undefined) cancelAnimationFrame(renderFrame);
+    renderFrame = undefined;
+    specification = readSpecification(source.value);
+    const { rows, sum, valid, ductLength, ignored, lineCount } = specification;
+    const errors = rows.length - valid;
+    if (!errors) onlyErrors = false;
+    gutter.textContent = Array.from({ length: lineCount }, (_, index) => index + 1).join("\n");
+    syncGutter();
+
+    total.textContent = areaText(sum);
+    total.classList.toggle("compact", total.textContent.length > 10);
+    caption.textContent = errors
+      ? `В итоге ${valid} из ${rows.length} строк · ${errors} к уточнению`
+      : (valid ? "Итог по всем позициям" : "Площадь появится после ввода");
+    caption.classList.toggle("warning", errors > 0);
+    rowCount.textContent = decimal.format(valid);
+    totalLength.textContent = `${decimal.format(ductLength)} м`;
+    copy.disabled = !valid;
+    copyData.disabled = !valid;
+    copyData.title = errors ? "Копировать рассчитанные строки" : "Копировать таблицу для Excel";
+    exportButton.disabled = !valid;
+    exportButton.title = errors ? "Скачать распознанные строки" : "Скачать расчёт для Excel";
+    clear.disabled = !source.value;
+    undo.hidden = previous === null;
+    badge.hidden = rows.length === 0;
+    badge.classList.toggle("warn", errors > 0);
+    badge.textContent = errors ? `${errors} к уточнению` : `${valid} ${plural(valid, ["позиция", "позиции", "позиций"])}`;
+    filter.hidden = !errors;
+    filter.setAttribute("aria-pressed", String(onlyErrors));
+    filter.textContent = onlyErrors ? "Все строки" : "Только ошибки";
+    tableWrap.hidden = rows.length === 0;
+    empty.hidden = rows.length > 0;
+    reportFooter.hidden = rows.length === 0 && ignored === 0;
+    ignoredLines.textContent = ignored ? `Строк заголовков и итогов пропущено · ${ignored}` : "";
+
+    const fragment = document.createDocumentFragment();
+    for (const row of rows) {
+      if (!onlyErrors || row.error) fragment.append(resultRow(row));
+    }
+    results.replaceChildren(fragment);
+  }
+
+  function persist() {
+    try {
+      if (isDemo) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, source.value);
+    } catch {}
+  }
+
+  function changed(message = "") {
+    isDemo = false;
+    previous = null;
+    status.textContent = message;
+    persist();
+    if (renderFrame === undefined) renderFrame = requestAnimationFrame(render);
+  }
+
+  function insertText(text, replace = false) {
+    const clean = text.replace(/\r\n?/g, "\n");
+    if (replace || isDemo) source.value = clean;
+    else source.setRangeText(clean, source.selectionStart, source.selectionEnd, "end");
+    changed();
+    source.focus();
+  }
+
+  function replaceSource(text, message) {
+    const backup = { text: source.value, isDemo };
+    source.value = text.replace(/\r\n?/g, "\n");
+    changed(message);
+    previous = backup;
+    source.focus();
+  }
+
+  source.addEventListener("input", () => changed());
+  source.addEventListener("scroll", syncGutter);
+  source.addEventListener("focus", () => {
+    if (isDemo) requestAnimationFrame(() => {
+      if (isDemo && document.activeElement === source && source.selectionStart === source.selectionEnd) source.select();
+    });
+  });
+  source.addEventListener("paste", event => {
+    if (!isDemo || !event.clipboardData) return;
+    const text = event.clipboardData.getData("text/plain");
+    if (!text) return;
+    event.preventDefault();
+    insertText(text);
+  });
+
+  document.querySelector("#paste").addEventListener("click", async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) replaceSource(text, "Спецификация вставлена");
+      else {
+        source.focus();
+        status.textContent = "Буфер обмена пуст";
+      }
+    } catch {
+      source.focus();
+      source.select();
+      status.textContent = "Нажмите Ctrl+V или ⌘V в поле";
+    }
+  });
+
+  openExcel.addEventListener("click", () => excelFile.click());
+  excelFile.addEventListener("change", async () => {
+    const file = excelFile.files[0];
+    excelFile.value = "";
+    if (!file) return;
+    openExcel.disabled = true;
+    status.textContent = "Читаю книгу Excel…";
+    try {
+      const { sheets, readSheet } = await openWorkbook(file);
+      let activeSheet = sheets[0];
+      if (sheets.length > 1) {
+        sheetSelect.replaceChildren(...sheets.map((sheet, index) => new Option(sheet.name, index)));
+        sheetDialog.returnValue = "";
+        sheetDialog.showModal();
+        await new Promise(resolve => sheetDialog.addEventListener("close", resolve, { once: true }));
+        if (sheetDialog.returnValue !== "import") {
+          status.textContent = isDemo ? "Пример спецификации" : "";
+          return;
+        }
+        activeSheet = sheets[Number(sheetSelect.value)];
+      }
+
+      const imported = await readSheet(activeSheet.path);
+      if (!imported.trim()) {
+        status.textContent = "Выбранный лист пуст";
+        return;
+      }
+      replaceSource(imported, `Лист «${activeSheet.name}» загружен`);
+    } catch (error) {
+      status.textContent = error instanceof RangeError ? "Не удалось прочитать файл Excel" : error.message;
+    } finally {
+      openExcel.disabled = false;
+    }
+  });
+
+  clear.addEventListener("click", () => replaceSource(""));
+
+  undo.addEventListener("click", () => {
+    if (!previous) return;
+    source.value = previous.text;
+    isDemo = previous.isDemo;
+    previous = null;
+    status.textContent = isDemo ? "Пример спецификации" : "";
+    persist();
+    render();
+    source.focus();
+  });
+
+  for (const button of document.querySelectorAll("[data-template]")) {
+    button.addEventListener("click", () => {
+      const template = TEMPLATES[button.dataset.template];
+      if (isDemo || !source.value.trim()) insertText(template, true);
+      else {
+        source.setSelectionRange(source.value.length, source.value.length);
+        insertText((source.value.endsWith("\n") ? "" : "\n") + template);
+      }
+      source.scrollTop = source.scrollHeight;
+    });
+  }
+
+  results.addEventListener("click", event => {
+    const button = event.target.closest("[data-index]");
+    if (!button) return;
+    const index = Number(button.dataset.index);
+    source.focus();
+    source.setSelectionRange(index, index + Number(button.dataset.length));
+    const lineHeight = parseFloat(getComputedStyle(source).lineHeight);
+    source.scrollTop = Math.max(0, source.value.slice(0, index).split("\n").length - 2) * lineHeight;
+    document.querySelector(".edit-box").scrollIntoView({ block: "nearest" });
+  });
+
+  filter.addEventListener("click", () => {
+    onlyErrors = !onlyErrors;
+    render();
+  });
+
+  async function writeClipboard(text, button) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const field = el("textarea", "", text);
+      field.readOnly = true;
+      field.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.append(field);
+      field.select();
+      try {
+        return document.execCommand("copy");
+      } catch {
+        return false;
+      } finally {
+        field.remove();
+        button.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  let copyTimeout;
+  copy.addEventListener("click", async () => {
+    if (renderFrame !== undefined) render();
+    const text = `${areaText(specification.sum)} м²`;
+    const label = copy.querySelector("span");
+    label.textContent = await writeClipboard(text, copy) ? "Итог скопирован" : text;
+    clearTimeout(copyTimeout);
+    copyTimeout = setTimeout(() => { label.textContent = "Скопировать итог"; }, 2300);
+  });
+
+  let copyDataTimeout;
+  copyData.addEventListener("click", async () => {
+    if (renderFrame !== undefined) render();
+    const { rows, valid } = specification;
+    if (!valid) return;
+    const lines = [];
+    for (const { item, positionNumber } of rows) {
+      if (!item) continue;
+      const { unit, quantity } = reportFields(item);
+      const fields = [positionNumber, specificationName(item), item.manufacturer ?? "", unit, excelNumber(quantity), excelNumber(item.area)];
+      lines.push(fields.map(value => String(value).replace(/[\t\r\n]+/g, " ")).join("\t"));
+    }
+
+    const text = lines.join("\r\n");
+    if (await writeClipboard(text, copyData)) {
+      copyDataStatus.textContent = rows.length > valid
+        ? `Скопировано ${valid} из ${rows.length} строк`
+        : `Строк скопировано · ${valid}`;
+      const label = copyData.querySelector("span");
+      label.textContent = "Скопировано";
+      clearTimeout(copyDataTimeout);
+      copyDataTimeout = setTimeout(() => { label.textContent = "Копировать данные"; }, 2300);
+    } else {
+      copyText.value = text;
+      copyDialog.showModal();
+      copyText.focus();
+      copyText.select();
+    }
+  });
+
+  function csvCell(value) {
+    return `"${String(value).replaceAll('"', '""')}"`;
+  }
+
+  function excelNumber(value) {
+    return Number(value.toPrecision(14)).toString().replace(".", ",");
+  }
+
+  exportButton.addEventListener("click", () => {
+    if (renderFrame !== undefined) render();
+    if (!specification.valid) return;
+    const rows = [["Строка", "Позиция", "Сечение и параметры", "Количество, шт", "Площадь, м²"]];
+    for (const { number, item } of specification.rows) {
+      if (item) rows.push([number, item.name, detailText(item), item.quantity, excelNumber(item.area)]);
+    }
+    rows.push(["", "Итого", "", "", excelNumber(specification.sum)]);
+    const content = "\uFEFF" + rows.map(row => row.map(csvCell).join(";")).join("\r\n") + "\r\n";
+    const file = new Blob([content], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Расчёт воздуховодов.csv";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  document.querySelector("#show-help").addEventListener("click", () => help.showModal());
+  document.querySelectorAll("canvas[data-icon]").forEach(canvas => drawIcon(canvas));
+  drawBlueprint(document.querySelector("#blueprint"));
+  status.textContent = isDemo ? "Пример спецификации" : "";
+  render();
+})();
+</script>
+</body>
+</html>
