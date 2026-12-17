@@ -64,6 +64,23 @@
   textarea { display: block; width: 100%; padding-inline: 13px 15px; border: 0; outline: 0; background: transparent; color: var(--ink); resize: none; tab-size: 4; }
   textarea::placeholder { color: #6b7890; }
   textarea[wrap="soft"] { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #source { flex: 1 1 0; min-width: 0; }
+  .line-tools { flex: none; overflow: hidden; background: #f8faff; border-left: 1px solid #e8eef9; }
+  #line-actions { position: relative; margin-top: 12px; }
+  .row-tools { display: flex; justify-content: flex-end; align-items: center; gap: 4px; white-space: nowrap; }
+  #line-actions .row-tools { position: absolute; right: 0; height: 25px; padding-inline: 5px; }
+  .line-tools { width: 100px; }
+  .row-tools button { display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; min-width: 29px; height: 29px; border: 0; border-radius: 6px; background: transparent; font-size: 12px; font-weight: 600; }
+  #line-actions button { min-width: 24px; height: 24px; padding: 0 4px; font-size: 11px; }
+  .row-tools .delete { color: #a93640; }
+  .row-tools .delete:hover:enabled { background: #ffeaed; }
+  .row-tools button.restore, #line-actions button.restore { color: var(--blue); background: #e7efff; font: bold 20px/1 system-ui, sans-serif; }
+  .row-tools .restore:hover:enabled { background: #d7e4ff; }
+  .row-tools button:disabled { background: transparent !important; color: var(--muted) !important; opacity: .46; }
+  .row-tools svg { display: none; }
+  .action-cell { width: 1%; }
+  .deleted-row { color: var(--muted); background: #f8faff; }
+  .deleted-text { display: block; max-width: min(52vw, 660px); text-decoration: line-through; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .editor-note { display: flex; justify-content: space-between; align-items: flex-start; gap: 9px; margin-top: 9px; color: var(--muted); font-size: 12px; }
   .editor-note [role="status"] { color: var(--blue); text-align: right; }
   .templates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 13px; }
@@ -147,11 +164,32 @@
   .clipboard-text:focus-visible { outline: 2px solid #5078ff; }
 
   @media (max-width: 940px) {
+    .row-tools svg { display: block; }
+    .row-tools .delete span { display: none; }
+    .line-tools { width: 63px; }
+    #source { padding-inline: 7px; }
+    #table-wrap .report-manufacturer { display: none; }
+    #table-wrap table, #table-wrap thead, #table-wrap tbody { display: block; }
+    #table-wrap tr { display: grid; grid-template-columns: 44px minmax(0, 1.5fr) minmax(0, 1fr) 74px 76px 105px 86px; align-items: center; border-bottom: 1px solid #eef1f7; }
+    #table-wrap tr:last-child { border-bottom: none; }
+    #table-wrap thead tr { background: #f6f8fc; }
+    #table-wrap td, #table-wrap th { width: auto; min-width: 0; border: 0; padding-inline: 8px; overflow-wrap: anywhere; }
+    #table-wrap .deleted-row td:nth-child(2), #table-wrap td.issue { grid-column: 2 / -2; }
+    #table-wrap .deleted-text, #table-wrap .issue-source { max-width: 100%; }
     .container { width: calc(100% - 44px); }
     .workbench { grid-template-columns: minmax(0, 1fr) minmax(250px, .55fr); gap: 13px; }
     .editor-card, .total-card { padding-inline: 15px; }
   }
   @media (max-width: 700px) {
+    #table-wrap tr { grid-template-columns: 37px minmax(0, 1fr) 88px 72px; }
+    #table-wrap .report-section, #table-wrap .report-unit, #table-wrap .report-quantity { display: none; }
+    #table-wrap .mobile-detail { display: block; margin-top: 2px; color: var(--secondary); font-size: 11px; font-weight: 500; }
+    #table-wrap .item { overflow-wrap: anywhere; }
+    #table-wrap th, #table-wrap td { padding-inline: 4px; }
+    #table-wrap td:first-child, #table-wrap th:first-child { text-align: center; }
+    #table-wrap .metric { white-space: normal; }
+    #table-wrap .action-cell { padding-inline: 3px 7px; }
+    #table-wrap .row-tools { gap: 1px; }
     .container { width: calc(100% - 28px); }
     .header-inner { height: 57px; }
     .intro { padding: 25px 0 19px; }
@@ -169,6 +207,10 @@
     td:last-child, th:last-child { padding-right: 12px; }
   }
   @media (max-width: 465px) {
+    #table-wrap .item-icon { display: none; }
+    #table-wrap tr { grid-template-columns: 34px minmax(0, 1fr) 79px 69px; }
+    #table-wrap th { white-space: normal; }
+    #table-wrap .item { font-size: 12px; }
     .card-heading { align-items: flex-start; flex-wrap: wrap; gap: 0 7px; }
     .card-heading h2 { min-height: 35px; font-size: 15px; }
     .card-heading .tools { width: 100%; }
@@ -219,11 +261,12 @@
         <div class="edit-box">
           <div class="line-gutter" id="gutter" aria-hidden="true">1</div>
           <textarea id="source" aria-labelledby="input-title" aria-describedby="unit-note" wrap="off" spellcheck="false" placeholder="Нужно 10 м воздуховода 500×300, ещё такого же 5 м"></textarea>
+          <div class="line-tools"><div id="line-actions"></div></div>
         </div>
         <div class="editor-note">
           <span id="unit-note">Сечения и размеры фасонки — мм, метраж — м</span>
           <span id="editor-status" role="status"></span>
-          <button type="button" class="button small" id="undo" hidden>Вернуть текст</button>
+          <button type="button" class="button small" id="undo" hidden>↶ Вернуть текст</button>
         </div>
         <div class="templates" aria-label="Шаблоны строк">
           <span class="templates-label">Шаблоны</span>
@@ -296,6 +339,7 @@
               <th scope="col" class="report-unit">Ед. изм.</th>
               <th scope="col" class="report-quantity align-end">Кол-во</th>
               <th scope="col" class="align-end">Площадь, м²</th>
+              <th scope="col" class="align-end action-cell" aria-label="Действия"></th>
             </tr>
           </thead>
           <tbody id="results"></tbody>
@@ -309,6 +353,15 @@
     </section>
     <footer class="page-footer"><canvas data-icon="info" width="14" height="14" aria-hidden="true"></canvas>Фланцы добавляйте отдельной строкой. Швы и припуски считайте отдельно.</footer>
   </main>
+  <template id="row-tools">
+    <div class="row-tools">
+      <button type="button" class="delete" data-action="delete">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7"/></svg>
+        <span>Удалить</span>
+      </button>
+      <button type="button" class="restore" data-action="restore">↶</button>
+    </div>
+  </template>
 
   <dialog id="help">
     <div class="dialog-heading"><h2>Как вводить спецификацию</h2><form method="dialog"><button class="button small">Закрыть</button></form></div>
@@ -317,6 +370,7 @@
       <p>Можно вставить текст заявки, например <code>Нужно 10 метров воздуховода 500×300, ещё такого же 5 м, круглого диаметром 250 — 6 м</code>. Указывайте метры в каждой фразе. Слова «ещё 5 м» или «такого же» повторяют только сечение предыдущего прямого участка. После пустой строки, таблицы, фасонки или ошибки укажите размер заново.</p>
       <p>Для короткой записи и фасонки вводите по одной позиции на строку. По умолчанию сечения и размеры фасонки в миллиметрах, метраж прямых воздуховодов в метрах. Явно указанные единицы имеют приоритет. Дробные числа можно писать через запятую или точку, а количество — как <code>2 шт</code>.</p>
       <p>В сводке суммируются только прямые участки с одинаковым сечением и порядком сторон. Фасонка входит в общую площадь. Нажмите номер позиции, чтобы проверить исходный фрагмент.</p>
+      <p>«Удалить» в поле ввода убирает всю строку. В расчёте можно убрать одну позицию из строки. Стрелка ↶ вернёт её на место. Восстановление доступно до ручного изменения текста или перезагрузки страницы.</p>
       <ul>
         <li><code>1000х400 10 м</code> или <code>Ø250 6 м</code></li>
         <li><code>Отвод Ø250 90° R375 2 шт</code> — радиус по оси в мм.</li>
@@ -739,7 +793,7 @@ const geometry = (() => {
   };
 })();
 
-const { readSpecification } = (() => {
+const { readSpecification, omitRows } = (() => {
   const {
     NUMBER, LENGTH_UNIT, FLAT_NUMBER, ROUND_PREFIX, RECT_SECTION, ROUND_SECTION,
     MILLIMETRES, CENTIMETRES, METRES, PIECES,
@@ -1085,7 +1139,7 @@ const { readSpecification } = (() => {
         if (remember) previous = section;
       }
       valid++;
-      rows.push({ ...record, item, positionNumber: item.positionNumber || valid });
+      rows.push({ ...record, item, positionNumber: item.positionNumber || rows.length + 1 });
     }
 
     for (const record of records) {
@@ -1138,7 +1192,41 @@ const { readSpecification } = (() => {
   }
 
 
-  return { readSpecification };
+  // Rebuild from the unmodified input so several removals can be undone
+  // independently, including their original punctuation and Excel separators.
+  function omitRows(text, rows, removed) {
+    let output = "", cursor = 0, hasPart = false;
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const gap = text.slice(cursor, row.index);
+      if (row.number !== rows[i - 1]?.number) {
+        output += gap;
+        hasPart = false;
+      } else if (hasPart && !removed.has(i)) {
+        output += gap;
+      }
+      if (removed.has(i)) {
+        // Leave the line available for its restore control, even for quoted cells.
+        output += row.raw.replace(/[^\n]/g, "");
+      } else {
+        const { item } = row;
+        if (item?.inherited && removed.has(i - 1)) {
+          // A phrase like "ещё 3 м" must never attach to a different size.
+          const mm = n => Number((n * 1000).toPrecision(15));
+          const { a, b, d } = item.section;
+          const size = d ? "Ø" + mm(d) : mm(a) + "×" + mm(b);
+          output += size + " " + item.length + " м" + (item.quantity > 1 ? " " + item.quantity + " шт" : "");
+        } else {
+          output += row.raw;
+        }
+        hasPart = true;
+      }
+      cursor = row.index + row.raw.length;
+    }
+    return output + text.slice(cursor);
+  }
+
+  return { readSpecification, omitRows };
 })();
 
 const { openWorkbook } = (() => {
@@ -1462,8 +1550,11 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
   };
 
   const source = document.querySelector("#source");
+  const exampleHint = source.placeholder;
   const gutter = document.querySelector("#gutter");
   const results = document.querySelector("#results");
+  const toolTemplate = document.querySelector("#row-tools");
+  const lineActions = document.querySelector("#line-actions");
   const breakdown = document.querySelector("#breakdown");
   const groupRows = document.querySelector("#group-rows");
   const groupTotals = document.querySelector("#group-totals");
@@ -1502,6 +1593,7 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
   } catch {}
   let isDemo = saved === null;
   let previous = null;
+  let edits = null;
   let specification;
   let onlyErrors = false;
   let renderFrame;
@@ -1509,6 +1601,7 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
 
   function syncGutter() {
     gutter.scrollTop = source.scrollTop;
+    lineActions.style.transform = "translateY(" + -source.scrollTop + "px)";
   }
 
   function el(tag, className, value) {
@@ -1529,10 +1622,99 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
     return span;
   }
 
-  function resultRow(row) {
+  function rowTools(id, label, canDelete, canRestore) {
+    const tools = toolTemplate.content.firstElementChild.cloneNode(true);
+    tools.dataset.row = id;
+    for (const button of tools.children) {
+      const restore = button.dataset.action === "restore";
+      button.title = (restore ? "Вернуть " : "Удалить ") + label;
+      button.setAttribute("aria-label", button.title);
+      button.disabled = restore ? !canRestore : !canDelete;
+    }
+    return tools;
+  }
+
+  function displayRows(rows) {
+    if (!edits) return rows;
+    let active = 0;
+    return edits.rows.map((original, id) => {
+      if (edits.removed.has(id)) return { ...original, deleted: true };
+      const row = rows[active++];
+      row.positionNumber = original.positionNumber;
+      return row;
+    });
+  }
+
+  function renderLineActions(rows) {
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < rows.length;) {
+      const line = rows[i].number;
+      let end = i, deleted = 0;
+      while (end < rows.length && rows[end].number === line) {
+        if (rows[end].deleted) deleted++;
+        end++;
+      }
+      const label = "строку " + line + (end > i + 1 ? " целиком" : "");
+      const tools = rowTools(i, label, deleted < end - i, deleted > 0);
+      tools.style.top = (line - 1) * 25 + "px";
+      fragment.append(tools);
+      i = end;
+    }
+    lineActions.replaceChildren(fragment);
+    lineActions.parentElement.hidden = rows.length === 0;
+  }
+
+  function toggleRow(event) {
+    const button = event.target.closest("[data-action]");
+    if (!button || button.disabled || renderFrame !== undefined) return;
+    const id = Number(button.parentElement.dataset.row);
+    const wholeLine = event.currentTarget === lineActions;
+    const restore = button.dataset.action === "restore";
+    const original = edits || { text: source.value, rows: specification.rows, removed: new Set(), isDemo };
+    const removed = new Set(original.removed);
+    original.rows.forEach((row, i) => {
+      if (i === id || (wholeLine && row.number === original.rows[id].number)) {
+        if (restore) removed.delete(i);
+        else removed.add(i);
+      }
+    });
+    const text = removed.size ? omitRows(original.text, original.rows, removed) : original.text;
+    const next = readSpecification(text);
+    if (next.rows.length !== original.rows.length - removed.size) {
+      status.textContent = "Разделите позиции переносом строки перед удалением.";
+      return;
+    }
+    const scrollTop = source.scrollTop, scrollLeft = source.scrollLeft;
+    const container = event.currentTarget;
+    edits = removed.size ? { ...original, removed } : null;
+    source.value = text;
+    source.scrollTop = scrollTop;
+    source.scrollLeft = scrollLeft;
+    isDemo = !edits && original.isDemo;
+    status.textContent = edits ? "Удалено позиций · " + removed.size + ". Стрелка ↶ доступна до правки текста." : "Текст восстановлен";
+    persist();
+    render(next);
+    const target = container.querySelector('[data-row="' + id + '"] .' + (restore ? "delete" : "restore"));
+    target?.focus({ preventScroll: true });
+  }
+
+  lineActions.addEventListener("click", toggleRow);
+  results.addEventListener("click", toggleRow);
+
+  function resultRow(row, id) {
+    const tools = el("td", "action-cell");
+    tools.append(rowTools(id, "позицию " + (id + 1), !row.deleted, !!row.deleted));
+    if (row.deleted) {
+      const tr = el("tr", "deleted-row");
+      const cell = el("td");
+      cell.colSpan = 6;
+      cell.append(el("span", "deleted-text", row.raw.trim()));
+      tr.append(el("td", "", row.positionNumber || id + 1), cell, tools);
+      return tr;
+    }
     const tr = el("tr", row.error ? "issue-row" : "");
     const lineCell = el("td");
-    const lineNumber = el("button", "source-line", row.positionNumber || row.number);
+    const lineNumber = el("button", "source-line", row.positionNumber || id + 1);
     lineNumber.type = "button";
     lineNumber.dataset.index = row.index;
     lineNumber.dataset.length = row.raw.length;
@@ -1568,6 +1750,7 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
         el("td", "metric report-quantity align-end", excelNumber(quantity)),
         el("td", "metric align-end row-area", areaText(item.area)));
     }
+    tr.append(tools);
     return tr;
   }
 
@@ -1603,11 +1786,14 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
     groupToggle.setAttribute("aria-expanded", String(!groupTable.hidden));
   });
 
-  function render() {
+  function render(prepared) {
     if (renderFrame !== undefined) cancelAnimationFrame(renderFrame);
     renderFrame = undefined;
-    specification = readSpecification(source.value);
+    specification = prepared ?? readSpecification(source.value);
     const { rows, sum, valid, ductLength, ignored, lineCount } = specification;
+    const displayed = displayRows(rows);
+    source.placeholder = edits ? "Строка удалена. Нажмите ↶ для возврата." : exampleHint;
+    renderLineActions(displayed);
     // Keep source line numbers aligned for spreadsheets and multi-line lists.
     const wrap = lineCount === 1 && !/[\t|;]/u.test(source.value) ? "soft" : "off";
     if (source.wrap !== wrap) source.wrap = wrap;
@@ -1629,7 +1815,7 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
     copyData.title = errors ? "Копировать рассчитанные строки" : "Копировать таблицу для Excel";
     exportButton.disabled = !valid;
     exportButton.title = errors ? "Скачать распознанные строки" : "Скачать расчёт для Excel";
-    clear.disabled = !source.value;
+    clear.disabled = !source.value && !edits;
     undo.hidden = previous === null;
     badge.hidden = rows.length === 0;
     badge.classList.toggle("warn", errors > 0);
@@ -1637,15 +1823,15 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
     filter.hidden = !errors;
     filter.setAttribute("aria-pressed", String(onlyErrors));
     filter.textContent = onlyErrors ? "Все строки" : "Только ошибки";
-    tableWrap.hidden = rows.length === 0;
-    empty.hidden = rows.length > 0;
-    reportFooter.hidden = rows.length === 0 && ignored === 0;
+    tableWrap.hidden = displayed.length === 0;
+    empty.hidden = displayed.length > 0;
+    reportFooter.hidden = displayed.length === 0 && ignored === 0;
     ignoredLines.textContent = ignored ? `Строк заголовков и итогов пропущено · ${ignored}` : "";
 
     const fragment = document.createDocumentFragment();
-    for (const row of rows) {
-      if (!onlyErrors || row.error) fragment.append(resultRow(row));
-    }
+    displayed.forEach((row, id) => {
+      if (!onlyErrors || row.error) fragment.append(resultRow(row, id));
+    });
     results.replaceChildren(fragment);
     renderGroups(specification.groups, errors);
   }
@@ -1659,10 +1845,11 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
 
   function changed(message = "") {
     isDemo = false;
+    edits = null;
     previous = null;
     status.textContent = message;
     persist();
-    if (renderFrame === undefined) renderFrame = requestAnimationFrame(render);
+    if (renderFrame === undefined) renderFrame = requestAnimationFrame(() => render());
   }
 
   function insertText(text, replace = false) {
@@ -1674,7 +1861,7 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
   }
 
   function replaceSource(text, message) {
-    const backup = { text: source.value, isDemo };
+    const backup = { text: source.value, isDemo, edits };
     source.value = text.replace(/\r\n?/g, "\n");
     changed(message);
     previous = backup;
@@ -1752,6 +1939,7 @@ const { decimal, areaText, sectionText, detailText, reportFields, specificationN
     if (!previous) return;
     source.value = previous.text;
     isDemo = previous.isDemo;
+    edits = previous.edits;
     previous = null;
     status.textContent = isDemo ? "Пример спецификации" : "";
     persist();

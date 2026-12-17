@@ -8,7 +8,8 @@ const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const script = html.match(/<script>([\s\S]+?)<\/script>/)[1];
 new vm.Script(script); // Also catch syntax errors in the browser UI before publication.
-const read = vm.runInNewContext(script.slice(0, script.indexOf("const { openWorkbook }")) + "\nreadSpecification");
+const { readSpecification: read, omitRows } = vm.runInNewContext(
+  script.slice(0, script.indexOf("const { openWorkbook }")) + "\n({ readSpecification, omitRows })");
 const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-9, x + " != " + y);
 
 test("Заявка целиком, привязка фрагментов и сводка", () => {
@@ -96,4 +97,32 @@ test("Примеры в справке с фасонными деталями", 
     assert.equal(r.rows.length, 1, source);
     assert.ok(r.sum > 0, source);
   }
+});
+
+test("Удаление и возврат отдельных фраз сохраняют исходное сечение и пунктуацию", () => {
+  const text = "Ø200 2 м, 500×300 5 м, ещё такого же 1,5 м 2 шт, Ø250 10 м.";
+  const rows = read(text).rows;
+  assert.equal(rows.length, 4);
+  const removed = new Set([1]);
+  const current = () => omitRows(text, rows, removed);
+  const r = read(current());
+  assert.equal(r.valid, 3);
+  close(r.rows[1].item.area, 4.8);
+  close(r.ductLength, 15);
+  removed.add(0);
+  removed.add(3);
+  close(read(current()).sum, 4.8);
+  removed.delete(1);
+  close(read(current()).sum, 12.8);
+  removed.clear();
+  assert.equal(current(), text);
+});
+
+test("Удаление строк сохраняет заголовки Excel, пустые строки и размеры продолжения", () => {
+  const text = "Ø250 6 м\nещё 3 м\n\nНаименование\tСечение\tДлина\nВоздуховод\t500х300\t10\nИтого";
+  const rows = read(text).rows;
+  const result = omitRows(text, rows, new Set([0, 2]));
+  assert.equal(result, "\nØ250 3 м\n\nНаименование\tСечение\tДлина\n\nИтого");
+  close(read(result).sum, 0.75 * Math.PI);
+  assert.equal(omitRows(text, rows, new Set()), text);
 });
